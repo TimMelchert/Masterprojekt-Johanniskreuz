@@ -1,16 +1,20 @@
 // Startseite.
 // Ohne Anmeldung: Projekttitel, kurzer Satz und Anmeldefeld (sonst nichts, docs/STAND.md 2.1).
-// Mit Anmeldung: Kacheln der Bereiche, nur mit Titel (Themenfelder seit 0.1.1 und Beschreibungen seit 0.2.4 nicht mehr, Wunsch der Person).
+// Mit Anmeldung (ab 0.3.0): Kacheln der Kapitel (Karten), darunter der Text aus dem Sheet (Blatt „seitenleisten“, Seite „start“), falls es einen gibt.
+// Sind Arbeitsbereiche eingeschaltet (features in js/config.js), stehen ihre Kacheln darunter.
 
 import { el } from '../ui/dom.js';
 import { schreiben } from '../store.js';
 import { pruefePasswort } from '../api.js';
+import { KARTEN } from '../config.js';
+import { ladeTexte, seitenleiste } from '../texte.js';
+import { markdownZuKnoten } from '../markdown.js';
 
 export function render(container, ctx) {
     container.append(el('section', { class: 'start-kopf' }, [
         el('img', { class: 'start-logo', attrs: { src: 'icons/icon.svg', alt: '', width: 96, height: 96 } }),
         el('h1', { text: 'Masterprojekt Johanniskreuz' }),
-        el('p', { class: 'leise', text: 'Pfalzturm · WiSe 2026/27 · Arbeitsseite der Projektgruppe' })
+        el('p', { class: 'leise', text: 'Pfalzturm · RPTU Kaiserslautern-Landau · WiSe 2026/27' })
     ]));
 
     if (!ctx.angemeldet) {
@@ -19,12 +23,20 @@ export function render(container, ctx) {
     }
 
     const kacheln = el('div', { class: 'kacheln' });
-    ctx.bereiche.forEach((b) => {
+    [...KARTEN, ...ctx.bereiche].forEach((b) => {
         kacheln.append(el('a', { class: 'kachel', attrs: { href: '#/' + b.id, 'data-feld': b.feld } }, [
             el('h2', { text: b.titel })
         ]));
     });
-    container.append(kacheln);
+    const text = el('div', { class: 'text start-text' });
+    container.append(kacheln, text);
+
+    ladeTexte()
+        .then((t) => {
+            const inhalt = seitenleiste(t, 'start');
+            if (inhalt && text.isConnected) text.replaceChildren(...markdownZuKnoten(inhalt));
+        })
+        .catch(() => {});
 }
 
 function anmeldung(ctx) {

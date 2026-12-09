@@ -1,8 +1,8 @@
 # Masterprojekt Johanniskreuz
 
-Arbeitsseite (PWA) der Projektgruppe im Masterprojekt Johanniskreuz (Pfalzturm), WiSe 2026/27:
-Karten, Zeitplan, Arbeitsschritte und Akteursnetz an einem Ort, am Handy und am PC.
+Präsentation (PWA) des Masterprojekts Johanniskreuz (Pfalzturm), RPTU, WiSe 2026/27:
+Bestand, Analysen und Fazit auf interaktiven Karten, am Handy und am PC.
 
-- Ohne Passwort ist nur die Startseite sichtbar. Die Projektdaten liegen in einem Google Sheet der Gruppe, nicht in diesem Repo.
-- Alle Dokumente der Gruppe bleiben in Seafile.
-- Aufbau, Regeln und Stand: [`docs/STAND.md`](docs/STAND.md).
+- Ohne Passwort ist nur die Startseite sichtbar. Die Texte liegen in einem Google Sheet der Gruppe, nicht in diesem Repo.
+- Im Repo liegen nur Code und öffentliche Kartengeometrien (`karten/`).
+- Aufbau, Regeln und Stand: [`docs/STAND.md`](docs/STAND.md). Lizenzen: [`LIZENZEN.md`](LIZENZEN.md).

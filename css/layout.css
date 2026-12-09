@@ -84,6 +84,8 @@
 .reiter-link[data-feld="b"] .reiter-punkt { background: var(--feld-b); }
 .reiter-link[data-feld="c"] .reiter-punkt { background: var(--feld-c); }
 .reiter-link[data-feld="d"] .reiter-punkt { background: var(--feld-d); }
+.reiter-link[data-feld="e"] .reiter-punkt { background: var(--feld-e); }
+.reiter-link[data-feld="f"] .reiter-punkt { background: var(--feld-f); }
 .reiter-link[data-feld="g"] .reiter-punkt { background: var(--feld-g); }
 
 .reiter-link[aria-current="page"] {

@@ -1,6 +1,6 @@
 // Masterprojekt Johanniskreuz – Service Worker
 // VERSION muss exakt gleich sein wie in js/config.js (bei jeder Änderung beide hochzählen).
-const VERSION = '0.2.6';
+const VERSION = '0.3.0';
 const CACHE_NAME = 'johanniskreuz-' + VERSION;
 
 // App-Hülle: alle Dateien, die die App zum Starten braucht. Neue Dateien hier eintragen.
@@ -19,6 +19,8 @@ const HUELLE = [
   './js/daten.js',
   './js/rechnen.js',
   './js/einlesen.js',
+  './js/markdown.js',
+  './js/texte.js',
   './js/ui/dom.js',
   './js/ui/aussehen.js',
   './js/ui/fenster.js',
@@ -33,6 +35,15 @@ const HUELLE = [
   './js/views/info.js',
   './js/views/platzhalter.js',
   './js/views/nichtgefunden.js',
+  './js/views/karte.js',
+  './js/ui/leaflet.js',
+  './vendor/leaflet/leaflet.js',
+  './vendor/leaflet/leaflet.css',
+  './vendor/leaflet/images/layers.png',
+  './vendor/leaflet/images/layers-2x.png',
+  './vendor/leaflet/images/marker-icon.png',
+  './vendor/leaflet/images/marker-icon-2x.png',
+  './vendor/leaflet/images/marker-shadow.png',
   './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',
@@ -60,9 +71,23 @@ self.addEventListener('message', (e) => {
 });
 
 // Nur eigene Dateien aus dem Zwischenspeicher. Anfragen an das Google-Skript gehen immer ins Netz.
+// Kartenebenen (karten/, ab 0.3.0) stehen nicht in HUELLE: erst aus dem Netz (immer aktuell), bei Erfolg merken,
+// ohne Verbindung die gemerkte Fassung. Kartenbilder von fremden Diensten gehen nie durch den Zwischenspeicher.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/karten/')) {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        if (res.ok) {
+          const kopie = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, kopie));
+        }
+        return res;
+      }).catch(() => caches.match(url.pathname).then((res) => res || Response.error()))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((res) => res || fetch(e.request))
   );
