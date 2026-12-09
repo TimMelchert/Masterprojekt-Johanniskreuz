@@ -1,8 +1,7 @@
 // Masterprojekt Johanniskreuz – Start, Leiste, Routing (#/<bereich>) und Hinweis auf neue Version.
-// Ab 0.3.0: Die Kapitel der Präsentation (KAPITEL in js/config.js) sind öffentlich.
-// Die Arbeitsbereiche (features) gibt es nur mit Anmeldung (docs/STAND.md 2.1).
+// Ab 0.3.0: Die Kapitel der Präsentation (KARTEN in js/config.js) sind Karten. Alles außer Start und Info nur mit Anmeldung (docs/STAND.md 2.1).
 
-import { VERSION, features, BEREICHE, KAPITEL } from './config.js';
+import { VERSION, features, BEREICHE, KARTEN } from './config.js';
 import { el, leeren } from './ui/dom.js';
 import { istAngemeldet } from './store.js';
 import { wendeAussehenAn } from './ui/aussehen.js';
@@ -14,24 +13,26 @@ import * as arbeitsschritte from './views/arbeitsschritte.js';
 import * as todos from './views/todos.js';
 import * as zeitplan from './views/zeitplan.js';
 import * as nichtgefunden from './views/nichtgefunden.js';
-import * as kapitel from './views/kapitel.js';
+import * as karte from './views/karte.js';
+import { texteVergessen } from './texte.js';
 
 const aktiv = BEREICHE.filter((b) => features[b.id]);
 
 // Adresse → Ansicht. Bereiche ohne eigene Ansicht zeigen bis zu ihrer Etappe einen Platzhalter.
 const ANSICHTEN = { '': start, start, info, arbeitsschritte, todos, zeitplan };
 aktiv.forEach((b) => { if (!ANSICHTEN[b.id]) ANSICHTEN[b.id] = platzhalter; });
-KAPITEL.forEach((k) => { ANSICHTEN[k.id] = kapitel; });
-const OEFFENTLICH = ['', 'info', ...KAPITEL.map((k) => k.id)];
+KARTEN.forEach((k) => { ANSICHTEN[k.id] = karte; });
 
-// Leiste: Start, Kapitel und (nur angemeldet) die eingeschalteten Arbeitsbereiche. Wird nur neu gebaut, wenn sich etwas ändert.
+// Leiste (nur angemeldet): Start, Kapitel der Präsentation und eingeschaltete Arbeitsbereiche. Wird nur neu gebaut, wenn sich etwas ändert.
 let leisteFuer = null;
 function baueLeiste(angemeldet) {
     if (leisteFuer === angemeldet) return;
     leisteFuer = angemeldet;
     const leiste = document.getElementById('reiter');
     leeren(leiste);
-    const eintraege = [{ id: 'start', titel: 'Start', kurz: 'Start', feld: null }, ...KAPITEL, ...(angemeldet ? aktiv : [])];
+    leiste.hidden = !angemeldet;
+    if (!angemeldet) return;
+    const eintraege = [{ id: 'start', titel: 'Start', kurz: 'Start', feld: null }, ...KARTEN, ...aktiv];
     eintraege.forEach((b) => {
         leiste.append(el('a', {
             class: 'reiter-link',
@@ -53,8 +54,8 @@ function zeigeAnsicht() {
     baueLeiste(angemeldet);
     let route = aktuelleRoute();
     if (route === 'start') route = '';
-    // Ohne Anmeldung: alles außer Start, Kapiteln und Info führt zur Startseite
-    if (!angemeldet && !OEFFENTLICH.includes(route)) route = '';
+    // Ohne Anmeldung: alles außer Start und Info führt zur Startseite
+    if (!angemeldet && route !== '' && route !== 'info') route = '';
     const ansicht = ANSICHTEN[route] || nichtgefunden;
     const bereich = aktiv.find((b) => b.id === route) || null;
     const container = document.getElementById('inhalt');
@@ -121,7 +122,7 @@ if (imRahmen) {
 } else {
     window.addEventListener('hashchange', zeigeAnsicht);
     // Anmelden, Abmelden oder Passwort ungültig: Leiste und Seite neu zeichnen
-    window.addEventListener('johanniskreuz-abgemeldet', () => { vergessen(); zeigeAnsicht(); });
+    window.addEventListener('johanniskreuz-abgemeldet', () => { vergessen(); texteVergessen(); zeigeAnsicht(); });
     zeigeAnsicht();
 
     if ('serviceWorker' in navigator) {

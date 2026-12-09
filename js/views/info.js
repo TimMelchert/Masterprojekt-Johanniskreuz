@@ -10,7 +10,7 @@ import { frage } from '../ui/fenster.js';
 export function render(container, ctx) {
     container.append(
         el('h1', { text: 'Info' }),
-        el('p', { text: 'Präsentation des Masterprojekts Johanniskreuz (Pfalzturm, RPTU, WiSe 2026/27): Bestand, Analysen und Fazit.' }),
+        el('p', { text: 'Präsentation des Masterprojekts Johanniskreuz (Pfalzturm, RPTU, WiSe 2026/27): Bestand, Analysen und Fazit auf interaktiven Karten. Die Inhalte sind nur mit dem Passwort der Gruppe sichtbar.' }),
         el('p', { class: 'leise', text: 'Version ' + ctx.version })
     );
 
@@ -43,7 +43,7 @@ export function render(container, ctx) {
 
     container.append(el('section', { class: 'abschnitt' }, [
         el('h2', { text: 'Datenschutz' }),
-        el('p', { text: 'Die Seite setzt keine Cookies und nutzt keine Tracker. Im Gerät gespeichert wird nur das gewählte Aussehen (und bei der Projektgruppe das Passwort für die Arbeitsbereiche). Die Texte der Präsentation sind öffentlich und nennen keine Privatpersonen.' })
+        el('p', { text: 'Die Seite setzt keine Cookies und nutzt keine Tracker. Im Gerät gespeichert werden nur das Passwort und das gewählte Aussehen. Die Texte liegen in einem Google Sheet der Gruppe und werden nur nach Anmeldung geladen. Die Kartenbilder kommen vom Bundesamt für Kartographie und Geodäsie (Karte) und vom Landesamt für Vermessung und Geobasisinformation Rheinland-Pfalz (Luftbild).' })
     ]));
 }
 

@@ -588,61 +588,95 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 
 .gantt-termin::after { content: ""; position: absolute; left: -0.3rem; right: -0.3rem; top: -0.8rem; bottom: -0.8rem; }
 
-/* ---------- 10 Präsentation (Kapitel, Texte aus inhalte/) ---------- */
+/* ---------- 10 Präsentation: Karten, Seitenleiste, Texte aus dem Sheet (ab 0.3.0) ---------- */
 
+.karte-titel { margin-bottom: 0.75rem; }
+
+/* Handy: Karte oben, Seitenleiste darunter. PC: Seitenleiste rechts neben der Karte. */
+.karte-seite { display: grid; gap: 1rem; }
+.karte-rahmen { min-width: 0; }
+.karte {
+    height: 62vh;
+    min-height: 320px;
+    border-radius: 10px;
+    border: 1px solid var(--linie);
+    background: var(--hinweis-grund);
+    /* eigener Stapel: Leaflet-Ebenen (z-index 400 bis 1000) bleiben unter Kopfzeile und Leiste */
+    position: relative;
+    z-index: 0;
+}
+
+.seitenleiste {
+    padding: 1rem 1.1rem;
+    border-radius: 10px;
+    border: 1px solid var(--linie);
+    border-top: 6px solid var(--feld, var(--linie));
+    background: var(--kachel);
+    scroll-margin-top: 70px;
+}
+.seitenleiste h2 { margin-top: 0.25rem; }
+.seitenleiste-zurueck { margin-bottom: 0.75rem; }
+
+@media (min-width: 768px) {
+    .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: minmax(0, 1fr) 22rem; }
+    .karte { height: calc(100vh - 190px); }
+    .seitenleiste { max-height: calc(100vh - 190px); overflow-y: auto; }
+}
+
+.karte-steuerung { display: grid; gap: 1rem; margin-top: 1rem; }
+.karte-wahl legend { font-size: 1rem; }
+.objekt-liste h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+.objekt-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Knopf „Zurück nach Johanniskreuz“ in der Karte */
+.karte-heim {
+    width: 34px;
+    height: 34px;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    background: var(--kopf-schrift);
+    color: var(--schrift-auf-feld);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Ebenen in der Karte. Farben aus den Themenfeldern. */
+.karte-flaeche { stroke: var(--kopf-grund); stroke-width: 1.5; fill-opacity: 0.75; cursor: pointer; }
+.karte-flaeche:hover { fill-opacity: 0.95; stroke-width: 3; }
+.karte-gebaeude { fill: var(--feld-e); }
+.karte-punkt { stroke: var(--kopf-grund); stroke-width: 2; fill: var(--feld-b); fill-opacity: 0.9; }
+
+/* Leaflet: eigene Schrift, größere Zoom-Knöpfe am Handy */
+.leaflet-container { font: inherit; }
+.leaflet-touch .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; }
+
+/* Texte (Markdown aus dem Sheet) */
 .text { max-width: 46rem; }
-.text h2 { margin-top: 1.75rem; }
+.text h2 { margin-top: 1.5rem; }
 .text h3 { margin-top: 1.25rem; font-size: 1.05rem; }
 .text h4 { margin: 1rem 0 0.4rem; font-size: 1rem; }
 .text ul, .text ol { margin: 0 0 0.75em; padding-left: 1.4rem; }
 .text li { margin-bottom: 0.3em; }
 .text li > ul, .text li > ol { margin: 0.3em 0 0; }
 .text a { text-underline-offset: 3px; }
-.start-text { margin: 1rem auto 0; }
+.start-text { margin: 1.5rem auto 0; }
 
 .kernaussage {
     margin: 1rem 0;
     padding: 0.75rem 1rem;
     border-left: 6px solid var(--feld, var(--linie));
     border-radius: 0 8px 8px 0;
-    background: var(--kachel);
-    font-size: 1.05rem;
+    background: var(--hinweis-grund);
 }
 .kernaussage p { margin: 0; }
-
 .text .hinweis { margin: 1rem 0; }
 
 .tabelle-rahmen { overflow-x: auto; margin: 0 0 1rem; -webkit-overflow-scrolling: touch; }
 .text-tabelle { border-collapse: collapse; min-width: 100%; font-size: 0.95rem; }
 .text-tabelle th, .text-tabelle td { padding: 0.45rem 0.6rem; border: 1px solid var(--linie); text-align: left; vertical-align: top; }
 .text-tabelle th { background: var(--kopf-grund); color: var(--kopf-schrift); font-weight: 600; }
-.text-tabelle tbody tr:nth-child(even) { background: var(--kachel); }
 
 .text-bild { margin: 1rem 0; }
 .text-bild img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
 .text-bild figcaption { margin-top: 0.4rem; font-size: 0.9rem; color: var(--schrift-leise); }
-
-.pfad { margin: 0 0 0.3rem; font-size: 0.95rem; }
-.pfad a { display: inline-flex; align-items: center; min-height: 44px; color: var(--schrift-leise); }
-.pfad a::after { content: " ›"; white-space: pre; }
-
-.blaettern {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-top: 2.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--linie);
-}
-.blaettern a {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0.5rem 0.75rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-}
-.blaettern a:hover { background: var(--kachel); }
-.blaettern-weiter { text-align: right; grid-column: 2; }

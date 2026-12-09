@@ -1,7 +1,7 @@
-// Kleiner, sicherer Leser für die Textdateien in inhalte/ (ab 0.3.0).
+// Kleiner, sicherer Leser für Texte aus dem Sheet (Seitenleisten und Gebäude-Geschichten, ab 0.3.0).
 // Er baut die Seite nur mit el() und textContent, nie mit innerHTML (docs/STAND.md 1.5).
 //
-// Was er kennt (Kurzanleitung auch in inhalte/LIESMICH.md):
+// Was er kennt (Kurzanleitung in docs/STAND.md 4 „Präsentation“):
 //   # Überschrift / ## Unterüberschrift / ### kleine Überschrift
 //   Leerzeile = neuer Absatz
 //   - Punkt   (eingerückt mit 2 Leerzeichen = Unterpunkt)
@@ -9,12 +9,12 @@
 //   > Zitat oder Kernaussage
 //   !! Hinweis (graue Box, z. B. „Entwurf, wird noch ergänzt“)
 //   | Kopf | Kopf |  dann  | --- | --- |  dann Zeilen = Tabelle
-//   ![Bildtext](bilder/datei.jpg "Bildunterschrift")  allein in einer Zeile = Bild
+//   ![Bildtext](bilder/datei.jpg "Bildunterschrift")  allein in einer Zeile = Bild aus dem Ordner bilder/ im Repo
 //   **fett**, *kursiv*, [Linktext](https://…) oder [Linktext](#/analysen/recht)
 
 import { el, sichereUrl } from './ui/dom.js';
 
-// Nur Bilder aus inhalte/bilder/, ohne „..“.
+// Nur Bilder aus bilder/ im Repo, ohne „..“.
 const BILD_PFAD = /^bilder\/[A-Za-z0-9_\-./]+\.(jpg|jpeg|png|webp|svg)$/i;
 
 export function markdownZuKnoten(text) {
@@ -146,10 +146,10 @@ function tabelle(block) {
 
 function bildKnoten(alt, pfad, unterschrift) {
     if (!BILD_PFAD.test(pfad) || pfad.includes('..')) {
-        return el('p', { class: 'hinweis', text: 'Bild nicht erlaubt: ' + pfad + ' (nur Dateien aus inhalte/bilder/).' });
+        return el('p', { class: 'hinweis', text: 'Bild nicht erlaubt: ' + pfad + ' (nur Dateien aus dem Ordner bilder/).' });
     }
     return el('figure', { class: 'text-bild' }, [
-        el('img', { attrs: { src: 'inhalte/' + pfad, alt, loading: 'lazy' } }),
+        el('img', { attrs: { src: pfad, alt, loading: 'lazy' } }),
         unterschrift ? el('figcaption', { text: unterschrift }) : null
     ]);
 }

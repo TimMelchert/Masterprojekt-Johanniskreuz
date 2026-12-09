@@ -7,7 +7,7 @@ Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); a
 - Version der App: **0.3.0** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/TimMelchert/Masterprojekt-Johanniskreuz (öffentlich)
 - Seite (App): https://timmelchert.github.io/Masterprojekt-Johanniskreuz/ (sobald GitHub Pages eingeschaltet ist)
-- Laufende Etappe: **„Präsentation“ (0.3.x)**, Wunsch der Person vom 09.12.2026: Die Seite wird nicht mehr zum Arbeiten genutzt, sondern präsentiert Bestand, Analysen und Fazit (Abschnitt 4 „Präsentation“). Etappe 1 ist damit beendet; Zeitplan, Arbeitsschritte und ToDos sind ausgeblendet, nicht gelöscht. Nächster Schritt: Inhalte ergänzen (Fazit, Fotos, Karten, Forschungsfrage).
+- Laufende Etappe: **„Präsentation“ (0.3.x)**, Wunsch der Person vom 09.12.2026: Die Seite wird nicht mehr zum Arbeiten genutzt, sondern präsentiert Bestand, Analysen und Fazit (Abschnitt 4 „Präsentation“). Etappe 1 ist damit beendet; Zeitplan, Arbeitsschritte und ToDos sind ausgeblendet, nicht gelöscht. Nächster Schritt: Gebäude von Johanniskreuz als GeoJSON von der Person, dann weitere Ebenen für Analysen und Fazit.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte
@@ -21,7 +21,7 @@ Abgeleitet aus den Arbeitsregeln von Thetadex (1.3.18) und AktionsDeck Landau (1
 ### 1.1 Worum es geht und mit wem du arbeitest
 
 Eine Web-App (PWA) „Masterprojekt Johanniskreuz“ für die Projektgruppe des Masterprojekts zum Pfalzturm am Johanniskreuz (RPTU, WiSe 2026/27, Abgabe 24.03.2027).
-Seit 0.3.0 ist sie eine **öffentliche Präsentation** des Projekts (Bestand, Analysen, Fazit). Vorher diente sie der Arbeit der Gruppe: interaktive Karten und Pläne mit Ebenen, Zeitplan (Gantt), Zeitstrahl der Arbeitsschritte
+Seit 0.3.0 ist sie eine **Präsentation** des Projekts auf interaktiven Karten (Bestand, Analysen, Fazit), nur mit Gruppenpasswort. Vorher diente sie der Arbeit der Gruppe: interaktive Karten und Pläne mit Ebenen, Zeitplan (Gantt), Zeitstrahl der Arbeitsschritte
 mit Unterpunkten, Akteursnetz. Später vielleicht mehr.
 
 **Alle Dokumente bleiben in Seafile** (Projekt-Cockpit, Interviews, Protokolle, Literatur). Die App ersetzt Seafile nicht und
@@ -200,7 +200,7 @@ unter „Info“ die Version prüfen.
 - Statische PWA auf GitHub Pages (öffentliches Repo, kostenlos; Quelle: Zweig `main`, Ordner `/`).
   Repo-Bereiche: `index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, `docs/`, `icons/`, `css/` (base, layout, components),
   `js/` (app, config, api, store, ui/, views/), `vendor/` (lokale Bibliotheken), `karten/` (öffentliche Kartendaten), `apps-script/`.
-- Hash-Routing: `#/` (gleich `#/start`), ab 0.3.0 die Kapitel `#/<kapitel>` und `#/<kapitel>/<seite>` aus `KAPITEL` (öffentlich), `#/karten`, `#/karten/<karte>`, `#/zeitplan`, `#/arbeitsschritte`, `#/todos` (ab 1.1), `#/akteure`, `#/info`. Unbekannte Adressen zeigen „Seite nicht gefunden“.
+- Hash-Routing: `#/` (gleich `#/start`), ab 0.3.0 die Kapitel-Karten `#/bestand`, `#/analysen`, `#/fazit` aus `KARTEN` (nur angemeldet), `#/karten`, `#/karten/<karte>`, `#/zeitplan`, `#/arbeitsschritte`, `#/todos` (ab 1.1), `#/akteure`, `#/info`. Unbekannte Adressen zeigen „Seite nicht gefunden“.
 - Ansicht = `js/views/<name>.js` mit `render(container, ctx)`.
 - Handy: Leiste unten. PC (ab 768 px): Seitenleiste links. Hell, Dunkel, Wie Gerät.
 - **Anmeldung:** Ein gemeinsames Gruppenpasswort für alle Unterseiten. Nach dem ersten Anmelden merkt sich das Gerät das Passwort
@@ -220,7 +220,7 @@ unter „Info“ die Version prüfen.
   Das ist in der Gruppe in Ordnung (alle kennen das Passwort ohnehin). Mit niemandem außerhalb der Gruppe teilen.
 - **Schutz vor Formeln und bösen Eingaben:** `bereinigeText_` und Prüfung von Art, Länge und erlaubten Werten jedes Felds.
 - **Content-Security-Policy:** Skripte und Stile nur von der eigenen Seite. Verbindungen zu `https://script.google.com` und
-  `https://script.googleusercontent.com`. Bilder zusätzlich von den Kartenkachel-Diensten (Festlegung in Etappe 2, zum Beispiel
+  `https://script.googleusercontent.com`. Bilder zusätzlich von den Kartenkachel-Diensten (ab 0.3.0: `https://sgx.geodatenzentrum.de` basemap.de, `https://geo4.service24.rlp.de` Luftbild RLP; früher geplant: zum Beispiel
   OpenStreetMap und WMS von LANIS / Geoportal RLP). Neue Adressen hier eintragen und begründen.
 - Löschen ist weich (`geloescht = TRUE`).
 
@@ -236,6 +236,8 @@ Die Spalten stehen im Skript in `FELDER_` (Etappe 1, mit Terminen) und `SPAETER_
 | `todos` | `unterpunkt_id, titel, wer, faellig, erledigt, erledigt_am, notiz` (ab 1.1; `unterpunkt_id` leer = allgemeines ToDo) |
 | `meilensteine` | `titel, datum, beschreibung` (ab 1.1) |
 | `termine` | `titel, organisation, datum, uhrzeit, ort, personen, art, ende, wiederholung, bis, notiz` (ab 0.2.5; die ersten sechs gab es schon in 0.1; Namen nur hier im Sheet) |
+| `seitenleisten` | `seite, text` (ab 0.3.0, von Hand, ohne `id`) |
+| `objekte` | `karte, objekt, titel, text` (ab 0.3.0, von Hand, ohne `id`) |
 | `akteure` | `name, typ, feld, einfluss, interesse, notiz` (Etappe 3) |
 | `beziehungen` | `von, nach, art, staerke, quelle` (Etappe 3) |
 | `einstellungen` | nur `schluessel, wert` (ohne Standardspalten) |
@@ -269,7 +271,7 @@ Die Spalten stehen im Skript in `FELDER_` (Etappe 1, mit Terminen) und `SPAETER_
 - 0.2.3 (Schritt 1.4): Seite Zeitplan: Gantt mit Monaten und Wochen, Meilensteine, Balken je Arbeitsschritt mit Fortschritt, Unterpunkte mit Datum zum Aufklappen, Heute-Linie.
 - 0.2.4: Kacheln auf der Startseite nur mit Titel.
 - 0.2.6 (Schritt 1.5b): „Info“ → „Daten einlesen“: eine vorbereitete JSON-Datei legt viele Einträge auf einmal an (`js/einlesen.js`). Damit kommt das Gantt der Gruppe ins Sheet.
-- 0.3.0 (Schritt P.1): Umbau zur Präsentation. Kapitel Bestand, Analysen, Fazit, Über das Projekt (öffentlich, ohne Anmeldung), Texte als Markdown in `inhalte/`, „Zurück“/„Weiter“ zum Blättern. Arbeitsbereiche über `features` ausgeschaltet.
+- 0.3.0 (Schritt P.1): Umbau zur Präsentation. Kapitel Bestand, Analysen, Fazit als Leaflet-Karten mit Blick auf Johanniskreuz, Seitenleiste und anklickbaren Gebäuden. Texte aus den neuen Blättern `seitenleisten` und `objekte`. Arbeitsbereiche über `features` ausgeschaltet.
 - 0.2.5 (Schritt 1.5a): Termine (Gruppentreffen wöchentlich, Interviews, einzelne Termine, freie Zeiten) im Skript, im Zeitstrahl (wöchentliche oben, einmalige unter ihrem Abschnitt, „Nächste Termine“, „Alle Termine“) und im Gantt (Zeile „Termine“).
 
 ### 3.2 Offen
@@ -296,12 +298,18 @@ Bilder des T-Lab (Visualisierungen) kommen nicht ins Repo, solange keine Erlaubn
 
 ### Präsentation (ab 0.3.0)
 
-- Wunsch der Person (09.12.2026): Die Seite präsentiert Bestand, alle Analysen und das Fazit. Kapitel und Unterseiten stehen in `KAPITEL` (`js/config.js`), die Texte in `inhalte/<kapitel>.md` und `inhalte/<kapitel>/<seite>.md`, Bilder in `inhalte/bilder/`. Anleitung für die Gruppe: `inhalte/LIESMICH.md`.
-- **Ausnahme von „Keine Projektdaten im Repo“ (vorläufig):** Die Präsentationstexte sind öffentlich und liegen im Repo. Sie nennen nur Organisationen, keine Privatpersonen, keine Kontaktdaten, keine Aussagen über Privatpersonen. Die Person entscheidet noch, ob die Seite öffentlich bleibt oder hinter das Passwort kommt (dann Texte ins Sheet).
-- Texte liest `js/markdown.js` (kleine Auswahl an Markdown, Aufbau mit `el()`, kein `innerHTML`; Links nur `https://` oder `#/…`; Bilder nur aus `inhalte/bilder/`).
-- `inhalte/` steht nicht in `HUELLE`. Der Service Worker holt Texte erst aus dem Netz und merkt sie sich für offline.
+- Wünsche der Person (09.12.2026): Die Seite wird nicht mehr zum Arbeiten genutzt, sondern präsentiert Bestand, Analysen und Fazit.
+  **Öffentlich erreichbar, aber alle Inhalte nur mit dem Gruppenpasswort.** Möglichst viel auf **interaktiven Karten**: beim Öffnen und Neuladen immer Blick auf Johanniskreuz, Zoom rein und raus.
+  Im Bestandsplan lässt sich **jedes Gebäude antippen** und zeigt seine Hintergrundgeschichte. Eine **Seitenleiste** mit Text, die nur erscheint, wenn es Text gibt.
+  Was nicht auf Karten dargestellt wird (zum Beispiel die rechtliche Beurteilung), wird vorerst nicht gezeigt. Nach Abschluss kommt vielleicht der Bericht dazu.
+- Kapitel = Karte: `KARTEN` in `js/config.js` (Bestand, Analysen, Fazit), Ansicht `js/views/karte.js`, Startansicht `JOHANNISKREUZ` (Mitte 49.336916, 7.82547, Zoom 17). Knopf ⌂ führt zurück.
+- **Texte im Sheet, nicht im Repo:** Blatt `seitenleisten` (`seite`, `text`; Seite = `start` oder Kapitel-Kennung) und Blatt `objekte` (`karte`, `objekt`, `titel`, `text`; `objekt` = Eigenschaft `id` im GeoJSON).
+  Die Gruppe schreibt direkt ins Sheet, ohne `id`-Spalte (`HANDGEPFLEGT_` im Skript). Texte dürfen einfaches Markdown enthalten (`js/markdown.js`: Überschriften `#`, Absätze, Listen `-`, `> ` Kernaussage, `!! ` Hinweis, Tabellen, `**fett**`, Links nur `https://` oder `#/…`).
+- **Geometrien im Repo** (`karten/<kapitel>/<ebene>.geojson`, WGS 84, Eigenschaften `id` und `name`, keine Texte und keine Personen). Gebäudeumrisse sind ohnehin öffentlich (Liegenschaftskataster, OpenStreetMap). Was die Gruppe nicht öffentlich zeigen will, kommt nicht als Datei ins Repo.
+- Grundkarten: basemap.de (BKG, CC BY 4.0) und Luftbild DOP20 Rheinland-Pfalz (WMS LVermGeo, dl-de/by-2-0), umschaltbar unter der Karte. Adressen in der CSP (`img-src`).
+- Unter der Karte: Grundkarte, Ebenen an/aus und Knöpfe für alle anklickbaren Objekte (bedienbar ohne Karte, Barrierefreiheit).
+- Arbeitsbereiche (Zeitplan, Arbeitsschritte, ToDos, Karten-Platzhalter, Akteure) sind über `features` ausgeschaltet, nicht gelöscht. `true` setzen = nach Anmeldung wieder da.
 - Das Fazit und Schlussfolgerungen schreibt die Gruppe. Claude formuliert nur aus, was die Person liefert.
-- Arbeitsbereiche (Zeitplan, Arbeitsschritte, ToDos, Karten, Akteure) sind über `features` ausgeschaltet. `true` setzen = nach Anmeldung wieder da; die Anmeldung erscheint dann auf der Startseite.
 
 ### Bibliotheken (Ausnahmen von „keine Fremdteile“)
 
@@ -372,15 +380,15 @@ wer den Link öffnet, meldet sich dort wie gewohnt an.
 ## 6. Dateiübersicht
 
 - Hauptordner: `CLAUDE.md` (zeigt nur hierher), `README.md`, `index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`.
-  `LIZENZEN.md` kommt mit der ersten Bibliothek (Etappe 2).
+  `LIZENZEN.md` (ab 0.3.0, Leaflet und Kartengrundlagen).
 - `css/`: `base.css` (Farben, hell und dunkel), `layout.css` (Kopf, Leiste unten am Handy, links am PC), `components.css` (Abschnitte 1 Grundbausteine, 2 Start, 3 Info, 4 Fenster und Formulare, 5 ToDos, 6 Arbeitsschritte, 7 ToDo-Seite, 8 Zeitplan).
-- `inhalte/` (ab 0.3.0): Texte und Bilder der Präsentation, `LIESMICH.md`.
-- `js/`: `markdown.js` (ab 0.3.0, Texte lesen), `einlesen.js` (ab 0.2.6, Datei einlesen), `daten.js` (ab 1.1: `ladeDaten`, `speichere`, `hake`, `loesche`, `vergessen`, Listen `STATUS`, `FARBEN`; Daten nur im Arbeitsspeicher), `app.js` (Routing, Leiste, Update-Hinweis, Schutz vor fremden Rahmen), `config.js` (VERSION, `API_URL`, `features`, `BEREICHE`, `FELDER`),
+- `karten/` (ab 0.3.0): Kartenebenen als GeoJSON. `vendor/leaflet/` (Leaflet 1.9.4), `LIZENZEN.md`.
+- `js/`: `markdown.js` (ab 0.3.0, Texte lesen), `texte.js` (ab 0.3.0, Seitenleisten und Objekte aus dem Sheet), `ui/leaflet.js` (lädt Leaflet bei Bedarf), `einlesen.js` (ab 0.2.6, Datei einlesen), `daten.js` (ab 1.1: `ladeDaten`, `speichere`, `hake`, `loesche`, `vergessen`, Listen `STATUS`, `FARBEN`; Daten nur im Arbeitsspeicher), `app.js` (Routing, Leiste, Update-Hinweis, Schutz vor fremden Rahmen), `config.js` (VERSION, `API_URL`, `features`, `BEREICHE`, `FELDER`),
   `api.js` (`api(action, daten)`, `pruefePasswort`, `ApiFehler`), `store.js` (`lesen`, `schreiben`, `abmelden`, `istAngemeldet`),
   `ui/dom.js` (`el`, `leeren`, `sichereUrl`), `ui/aussehen.js`, `ui/fenster.js` (ab 1.1: `zeigeFenster` mit `<dialog>`, `frage`), `ui/formular.js` (ab 1.1: `formularFenster` mit Feldarten text, lang, datum, wahl, farbe, haken).
 - `js/rechnen.js` (ab 1.2): Sortieren, Fortschritt, `planIndex`, `standIndex`, `vergleichText`, `zeitstrahlReihe`, `personen`, Datumstexte.
 - `js/ui/meldung.js` (ab 1.2): `zeigeMeldung` (kurze Meldung unten).
-- `js/views/`: `kapitel.js` (ab 0.3.0, Kapitel und Unterseiten, Blättern), `arbeitsschritte.js` (ab 1.2, Zeitstrahl), `todos.js` (ab 1.3, ToDo-Seite), `zeitplan.js` (ab 1.4, Gantt), `formulare.js` (ab 1.2, Formulare für Arbeitsschritte, Unterpunkte, ToDos, Meilensteine, ab 0.2.5 Termine), `todo-zeile.js` (ab 1.2, ToDo mit Haken), `start.js` (Anmeldung bzw. Kacheln), `info.js`, `platzhalter.js`, `nichtgefunden.js`.
+- `js/views/`: `karte.js` (ab 0.3.0, Kapitel als Karte mit Seitenleiste), `arbeitsschritte.js` (ab 1.2, Zeitstrahl), `todos.js` (ab 1.3, ToDo-Seite), `zeitplan.js` (ab 1.4, Gantt), `formulare.js` (ab 1.2, Formulare für Arbeitsschritte, Unterpunkte, ToDos, Meilensteine, ab 0.2.5 Termine), `todo-zeile.js` (ab 1.2, ToDo mit Haken), `start.js` (Anmeldung bzw. Kacheln), `info.js`, `platzhalter.js`, `nichtgefunden.js`.
 - `icons/`: `icon.svg`, `icon-180.png` (Apple), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
 - `apps-script/Code.gs`: das Google-Skript (Kopie; die echte Fassung liegt im Apps-Script-Editor des Sheets).
 - `docs/STAND.md`: diese Datei. `docs/PLAN-ETAPPE-1.md`: Plan der laufenden Etappe.
@@ -392,7 +400,7 @@ wer den Link öffnet, meldet sich dort wie gewohnt an.
 - **Etappe 0 „Start“ (0.1.x):** Grundgerüst als PWA, Navigation, Themenfarben, Anmeldung mit Gruppenpasswort, Apps Script mit `ping`, `einrichten` (legt die Blätter an).
 - **Etappe 1 „Arbeitsschritte, ToDos und Gantt“ (0.2.x):** siehe `docs/PLAN-ETAPPE-1.md` (läuft).
 - **Etappe „Präsentation“ (0.3.x):** läuft, siehe Abschnitt 4 „Präsentation“.
-- **Etappe 2 „Karten“:** später als Teil der Präsentation (Bestand), Nummer folgt. Leaflet, erste Karte „Standort Johanniskreuz“ mit Grundkarte, Schutzgebieten (WMS) und QGIS-Ebenen der Gruppe.
+- **Später:** weitere Ebenen je Kapitel (Schutzgebiete, Wege, Analysen, Konzept), Bericht nach Abschluss lesbar machen. Leaflet, erste Karte „Standort Johanniskreuz“ mit Grundkarte, Schutzgebieten (WMS) und QGIS-Ebenen der Gruppe.
 - **Etappe 3 „Akteursnetz“ (0.4.x):** Netzwerk und Einfluss-Interesse-Matrix.
 - **Danach:** Startseite mit Übersicht, Präsentationsansicht für die Abgabe, weitere Ideen nach Bedarf.
 
@@ -411,4 +419,4 @@ wer den Link öffnet, meldet sich dort wie gewohnt an.
 - 0.2.4 (13.11.2026): Startseiten-Kacheln ohne Beschreibung.
 - 0.2.5 (13.11.2026): Termine im Skript, Zeitstrahl und Gantt.
 - 0.2.6 (13.11.2026): Daten einlesen (Gantt der Gruppe).
-- 0.3.0 (09.12.2026): Schritt P.1 Umbau zur Präsentation (Bestand, Analysen, Fazit).
+- 0.3.0 (09.12.2026): Schritt P.1 Umbau zur Präsentation auf Karten (Bestand, Analysen, Fazit), alles mit Passwort.

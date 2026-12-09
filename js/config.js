@@ -8,7 +8,7 @@ export const VERSION = '0.3.0';
 export const API_URL = 'https://script.google.com/macros/s/AKfycbypg3uMEsMjK_yhhCZwgSvTV94te0wIxIc6khdte5k0hl0UAWNL3bCR8RG1RexZlyGj/exec';
 
 // Welche Arbeitsbereiche sichtbar sind. false = Bereich wird ausgeblendet.
-// Seit 0.3.0 ist die Seite eine Präsentation (KAPITEL unten). Die Arbeitsbereiche sind nur ausgeblendet, nicht gelöscht:
+// Seit 0.3.0 ist die Seite eine Präsentation (KARTEN unten). Die Arbeitsbereiche sind nur ausgeblendet, nicht gelöscht:
 // true setzen, dann erscheinen sie nach der Anmeldung wieder (docs/STAND.md 4 „Präsentation“).
 export const features = {
     karten: false,
@@ -18,25 +18,20 @@ export const features = {
     akteure: false
 };
 
-// Kapitel der Präsentation (ab 0.3.0), in dieser Reihenfolge in der Leiste und beim Blättern.
-// Texte: inhalte/<kapitel>.md und inhalte/<kapitel>/<seite>.md. Öffentlich, ohne Anmeldung.
-// feld = Themenfarbe (A bis G). Neue Seite: hier eintragen und die .md-Datei anlegen.
-export const KAPITEL = [
-    { id: 'bestand', titel: 'Bestand', kurz: 'Bestand', feld: 'a', seiten: [
-        { id: 'lage',          titel: 'Lage und Erreichbarkeit' },
-        { id: 'schutzgebiete', titel: 'Biosphärenreservat und Schutzgebiete' },
-        { id: 'gebaeude',      titel: 'Gebäude und Nutzungen' },
-        { id: 'tourismus',     titel: 'Tourismus und Freizeit', feld: 'd' }
+// Kapitel der Präsentation (ab 0.3.0). Jedes Kapitel ist eine interaktive Karte mit Seitenleiste.
+// Alles nur nach Anmeldung (Gruppenpasswort). Texte für Seitenleisten und Gebäude stehen im Google Sheet
+// (Blätter „seitenleisten“ und „objekte“), die Kartenebenen als GeoJSON in karten/ (nur öffentliche Geometrien, keine Texte).
+// ebenen: datei = GeoJSON in WGS 84, art = Darstellung (css/components.css Abschnitt 10), klickbar = Objekte öffnen ihre Geschichte.
+export const KARTEN = [
+    { id: 'bestand', titel: 'Bestand', kurz: 'Bestand', feld: 'a', ebenen: [
+        { id: 'gebaeude', titel: 'Gebäude', datei: 'karten/bestand/gebaeude.geojson', art: 'gebaeude', klickbar: true }
     ] },
-    { id: 'analysen', titel: 'Analysen', kurz: 'Analysen', feld: 'c', seiten: [
-        { id: 'gespraeche',  titel: 'Gespräche vor Ort' },
-        { id: 'recht',       titel: 'Rechtliche Beurteilung', feld: 'b' },
-        { id: 'machbarkeit', titel: 'Machbarkeit Pfalzturm', feld: 'e' },
-        { id: 'akteure',     titel: 'Akteure' }
-    ] },
-    { id: 'fazit',   titel: 'Fazit',            kurz: 'Fazit',   feld: 'e', seiten: [] },
-    { id: 'projekt', titel: 'Über das Projekt', kurz: 'Projekt', feld: 'g', seiten: [] }
+    { id: 'analysen', titel: 'Analysen', kurz: 'Analysen', feld: 'c', ebenen: [] },
+    { id: 'fazit',    titel: 'Fazit',    kurz: 'Fazit',    feld: 'e', ebenen: [] }
 ];
+
+// Beim Öffnen und Neuladen jeder Karte: Blick auf Johanniskreuz (Mitte nach Wikipedia, 49°20′13″N 7°49′32″E).
+export const JOHANNISKREUZ = { mitte: [49.336916, 7.82547], zoom: 17 };
 
 // Bereiche in der Reihenfolge der Leiste. etappe = in welcher Etappe der Inhalt kommt (bis dahin Platzhalter).
 // feld = Themenfarbe aus dem Projekt-Cockpit (A bis G), siehe css/base.css.

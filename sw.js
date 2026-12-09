@@ -20,6 +20,7 @@ const HUELLE = [
   './js/rechnen.js',
   './js/einlesen.js',
   './js/markdown.js',
+  './js/texte.js',
   './js/ui/dom.js',
   './js/ui/aussehen.js',
   './js/ui/fenster.js',
@@ -34,7 +35,15 @@ const HUELLE = [
   './js/views/info.js',
   './js/views/platzhalter.js',
   './js/views/nichtgefunden.js',
-  './js/views/kapitel.js',
+  './js/views/karte.js',
+  './js/ui/leaflet.js',
+  './vendor/leaflet/leaflet.js',
+  './vendor/leaflet/leaflet.css',
+  './vendor/leaflet/images/layers.png',
+  './vendor/leaflet/images/layers-2x.png',
+  './vendor/leaflet/images/marker-icon.png',
+  './vendor/leaflet/images/marker-icon-2x.png',
+  './vendor/leaflet/images/marker-shadow.png',
   './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',
@@ -62,12 +71,12 @@ self.addEventListener('message', (e) => {
 });
 
 // Nur eigene Dateien aus dem Zwischenspeicher. Anfragen an das Google-Skript gehen immer ins Netz.
-// Texte und Bilder der Präsentation (inhalte/, ab 0.3.0): erst aus dem Netz (immer aktuell), bei Erfolg merken,
-// ohne Verbindung die gemerkte Fassung. So geht die Präsentation auch offline, wenn man jede Seite einmal geöffnet hat.
+// Kartenebenen (karten/, ab 0.3.0) stehen nicht in HUELLE: erst aus dem Netz (immer aktuell), bei Erfolg merken,
+// ohne Verbindung die gemerkte Fassung. Kartenbilder von fremden Diensten gehen nie durch den Zwischenspeicher.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/inhalte/')) {
+  if (url.pathname.includes('/karten/')) {
     e.respondWith(
       fetch(e.request).then((res) => {
         if (res.ok) {
