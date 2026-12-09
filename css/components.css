@@ -1,4 +1,4 @@
-/* Masterprojekt Johanniskreuz – Bausteine. Abschnitte: 1 Grundbausteine, 2 Start, 3 Info, 4 Fenster und Formulare, 5 ToDos, 6 Arbeitsschritte, 7 ToDo-Seite, 8 Zeitplan (Gantt). */
+/* Masterprojekt Johanniskreuz – Bausteine. Abschnitte: 1 Grundbausteine, 2 Start, 3 Info, 4 Fenster und Formulare, 5 ToDos, 6 Arbeitsschritte, 7 ToDo-Seite, 8 Zeitplan (Gantt), 9 Termine, 10 Präsentation (ab 0.3.0). */
 
 /* ---------- 1 Grundbausteine ---------- */
 
@@ -108,7 +108,7 @@
 }
 
 .kachel:hover { border-color: var(--schrift-leise); border-left-color: var(--feld); }
-.kachel h2 { margin: 0; font-size: 1.15rem; }
+.kachel h2 { margin: 0; font-size: 1.15rem; hyphens: auto; overflow-wrap: break-word; }
 
 /* ---------- 3 Info ---------- */
 
@@ -587,3 +587,62 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 }
 
 .gantt-termin::after { content: ""; position: absolute; left: -0.3rem; right: -0.3rem; top: -0.8rem; bottom: -0.8rem; }
+
+/* ---------- 10 Präsentation (Kapitel, Texte aus inhalte/) ---------- */
+
+.text { max-width: 46rem; }
+.text h2 { margin-top: 1.75rem; }
+.text h3 { margin-top: 1.25rem; font-size: 1.05rem; }
+.text h4 { margin: 1rem 0 0.4rem; font-size: 1rem; }
+.text ul, .text ol { margin: 0 0 0.75em; padding-left: 1.4rem; }
+.text li { margin-bottom: 0.3em; }
+.text li > ul, .text li > ol { margin: 0.3em 0 0; }
+.text a { text-underline-offset: 3px; }
+.start-text { margin: 1rem auto 0; }
+
+.kernaussage {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 6px solid var(--feld, var(--linie));
+    border-radius: 0 8px 8px 0;
+    background: var(--kachel);
+    font-size: 1.05rem;
+}
+.kernaussage p { margin: 0; }
+
+.text .hinweis { margin: 1rem 0; }
+
+.tabelle-rahmen { overflow-x: auto; margin: 0 0 1rem; -webkit-overflow-scrolling: touch; }
+.text-tabelle { border-collapse: collapse; min-width: 100%; font-size: 0.95rem; }
+.text-tabelle th, .text-tabelle td { padding: 0.45rem 0.6rem; border: 1px solid var(--linie); text-align: left; vertical-align: top; }
+.text-tabelle th { background: var(--kopf-grund); color: var(--kopf-schrift); font-weight: 600; }
+.text-tabelle tbody tr:nth-child(even) { background: var(--kachel); }
+
+.text-bild { margin: 1rem 0; }
+.text-bild img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.text-bild figcaption { margin-top: 0.4rem; font-size: 0.9rem; color: var(--schrift-leise); }
+
+.pfad { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.pfad a { display: inline-flex; align-items: center; min-height: 44px; color: var(--schrift-leise); }
+.pfad a::after { content: " ›"; white-space: pre; }
+
+.blaettern {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--linie);
+}
+.blaettern a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+.blaettern a:hover { background: var(--kachel); }
+.blaettern-weiter { text-align: right; grid-column: 2; }

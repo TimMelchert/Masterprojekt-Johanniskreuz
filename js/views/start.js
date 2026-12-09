@@ -1,30 +1,49 @@
 // Startseite.
-// Ohne Anmeldung: Projekttitel, kurzer Satz und Anmeldefeld (sonst nichts, docs/STAND.md 2.1).
-// Mit Anmeldung: Kacheln der Bereiche, nur mit Titel (Themenfelder seit 0.1.1 und Beschreibungen seit 0.2.4 nicht mehr, Wunsch der Person).
+// Ab 0.3.0 öffentlich: Titel, Text aus inhalte/start.md (Forschungsfrage), Kacheln der Kapitel, „Weiter“.
+// Sind Arbeitsbereiche eingeschaltet (features in js/config.js), kommt darunter die Anmeldung bzw. deren Kacheln.
 
 import { el } from '../ui/dom.js';
 import { schreiben } from '../store.js';
 import { pruefePasswort } from '../api.js';
+import { KAPITEL } from '../config.js';
+import { markdownZuKnoten } from '../markdown.js';
+import { blaettern } from './kapitel.js';
 
 export function render(container, ctx) {
     container.append(el('section', { class: 'start-kopf' }, [
         el('img', { class: 'start-logo', attrs: { src: 'icons/icon.svg', alt: '', width: 96, height: 96 } }),
         el('h1', { text: 'Masterprojekt Johanniskreuz' }),
-        el('p', { class: 'leise', text: 'Pfalzturm · WiSe 2026/27 · Arbeitsseite der Projektgruppe' })
+        el('p', { class: 'leise', text: 'Pfalzturm · RPTU Kaiserslautern-Landau · WiSe 2026/27' })
     ]));
 
+    const text = el('div', { class: 'text start-text' });
+    container.append(text);
+    fetch('inhalte/start.md', { cache: 'no-cache' })
+        .then((a) => (a.ok ? a.text() : ''))
+        .then((t) => { if (t && text.isConnected) text.replaceChildren(...markdownZuKnoten(t)); })
+        .catch(() => {});
+
+    const kacheln = el('div', { class: 'kacheln' });
+    KAPITEL.forEach((k) => {
+        kacheln.append(el('a', { class: 'kachel', attrs: { href: '#/' + k.id, 'data-feld': k.feld } }, [
+            el('h2', { text: k.titel })
+        ]));
+    });
+    container.append(kacheln, blaettern('#/'));
+
+    // Arbeitsbereiche nur, wenn mindestens einer eingeschaltet ist
+    if (!ctx.bereiche.length) return;
     if (!ctx.angemeldet) {
         container.append(anmeldung(ctx));
         return;
     }
-
-    const kacheln = el('div', { class: 'kacheln' });
+    const arbeit = el('div', { class: 'kacheln' });
     ctx.bereiche.forEach((b) => {
-        kacheln.append(el('a', { class: 'kachel', attrs: { href: '#/' + b.id, 'data-feld': b.feld } }, [
+        arbeit.append(el('a', { class: 'kachel', attrs: { href: '#/' + b.id, 'data-feld': b.feld } }, [
             el('h2', { text: b.titel })
         ]));
     });
-    container.append(kacheln);
+    container.append(el('section', { class: 'abschnitt' }, [el('h2', { text: 'Arbeitsbereiche der Gruppe' }), arbeit]));
 }
 
 function anmeldung(ctx) {
