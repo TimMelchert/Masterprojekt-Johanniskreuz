@@ -623,14 +623,42 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .seitenleiste h2 { margin-top: 0.25rem; }
 .seitenleiste-zurueck { margin-bottom: 0.75rem; }
 
-.karte-steuerung { display: grid; gap: 1.25rem; align-content: start; }
-.karte-uebersicht { width: 100%; }
-.karte-wahl { flex-direction: column; gap: 0.1rem; }
-.karte-wahl legend { font-size: 1rem; }
+/* Kachel platzsparend (ab 0.3.4): Grundkarte als Umschalter in einer Zeile, Ebenen in aufklappbaren Gruppen. */
+.karte-steuerung { display: grid; gap: 0.9rem; align-content: start; padding: 0.75rem 0.8rem; font-size: 0.95rem; }
+.karte-steuerung-titel,
+.karte-umschalter legend { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--schrift-leise); margin: 0 0 0.35rem; padding: 0; }
+.karte-umschalter { border: none; margin: 0; padding: 0; display: flex; }
+.karte-umschalter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.karte-umschalter label {
+    flex: 1;
+    text-align: center;
+    padding: 0.35rem 0.4rem;
+    border: 1px solid var(--linie);
+    cursor: pointer;
+    font-weight: 600;
+}
+.karte-umschalter label:first-of-type { border-radius: 6px 0 0 6px; }
+.karte-umschalter label:last-of-type { border-radius: 0 6px 6px 0; border-left: none; }
+.karte-umschalter input:checked + label { background: var(--feld, var(--kopf-grund)); color: var(--schrift-auf-feld); border-color: var(--feld, var(--kopf-grund)); }
+.karte-umschalter input:focus-visible + label { outline: 2px solid var(--kopf-grund); outline-offset: 2px; }
+.karte-gruppe { border-top: 1px solid var(--linie); }
+.karte-gruppe:last-child { border-bottom: 1px solid var(--linie); }
+.karte-gruppe summary { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.4rem 0.1rem; cursor: pointer; font-weight: 600; }
+.karte-gruppe summary { list-style: none; }
+.karte-gruppe summary::-webkit-details-marker { display: none; }
+.karte-gruppe summary > span:first-child::before { content: "▸"; display: inline-block; width: 1em; }
+.karte-gruppe[open] summary > span:first-child::before { content: "▾"; }
+.karte-gruppe-zahl { font-weight: 400; font-size: 0.85rem; opacity: 0.75; }
+.karte-gruppe-liste { display: grid; padding: 0 0 0.4rem 0.4rem; }
+.karte-ebene { display: flex; align-items: center; gap: 0.45rem; min-height: 30px; cursor: pointer; line-height: 1.2; }
+.karte-ebene input { width: 1rem; height: 1rem; flex: none; margin: 0; }
+@media (pointer: coarse) {
+    .karte-ebene, .karte-gruppe summary { min-height: 40px; align-items: center; }
+}
 
 @media (min-width: 768px) {
-    .karte-seite { grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "steuerung karte"; align-items: start; }
-    .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: 15rem minmax(0, 1fr) 22rem; grid-template-areas: "steuerung karte leiste"; }
+    .karte-seite { grid-template-columns: 13rem minmax(0, 1fr); grid-template-areas: "steuerung karte"; align-items: start; }
+    .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: 13rem minmax(0, 1fr) 22rem; grid-template-areas: "steuerung karte leiste"; }
     .karte { height: calc(100vh - 170px); }
     .seitenleiste, .karte-steuerung { max-height: calc(100vh - 170px); overflow-y: auto; }
 }
