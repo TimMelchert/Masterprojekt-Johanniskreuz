@@ -4,10 +4,10 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **0.3.7** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **0.3.8** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/TimMelchert/Masterprojekt-Johanniskreuz (öffentlich)
 - Seite (App): https://timmelchert.github.io/Masterprojekt-Johanniskreuz/ (sobald GitHub Pages eingeschaltet ist)
-- Laufende Etappe: **„Präsentation“ (0.3.x)**, Wunsch der Person vom 09.12.2026: Die Seite wird nicht mehr zum Arbeiten genutzt, sondern präsentiert Bestand, Analysen und Fazit (Abschnitt 4 „Präsentation“). Etappe 1 ist damit beendet; Zeitplan, Arbeitsschritte und ToDos sind ausgeblendet, nicht gelöscht. Nächster Schritt: Geschichten der Gebäude im Sheet (Person), weitere Ebenen für Analysen und Fazit.
+- Laufende Etappe: **„Präsentation“ (0.3.x)**, Wunsch der Person vom 09.12.2026: Die Seite wird nicht mehr zum Arbeiten genutzt, sondern präsentiert Bestand, Konzepte und Planungsentwurf (Abschnitt 4 „Präsentation“). Etappe 1 ist damit beendet; Zeitplan, Arbeitsschritte und ToDos sind ausgeblendet, nicht gelöscht. Nächster Schritt: Geschichten der Gebäude im Sheet (Person), weitere Ebenen für Konzepte und Planungsentwurf.
 
 Inhalt: 1 Arbeitsregeln · 2 Aufbau · 3 Aktueller Stand und Offen · 4 Festlegungen je Bereich · 5 Technik-Merkzettel ·
 6 Dateiübersicht · 7 Pläne · 8 Geschichte
@@ -21,7 +21,7 @@ Abgeleitet aus den Arbeitsregeln von Thetadex (1.3.18) und AktionsDeck Landau (1
 ### 1.1 Worum es geht und mit wem du arbeitest
 
 Eine Web-App (PWA) „Masterprojekt Johanniskreuz“ für die Projektgruppe des Masterprojekts zum Pfalzturm am Johanniskreuz (RPTU, WiSe 2026/27, Abgabe 24.03.2027).
-Seit 0.3.0 ist sie eine **Präsentation** des Projekts auf interaktiven Karten (Bestand, Analysen, Fazit), nur mit Gruppenpasswort. Vorher diente sie der Arbeit der Gruppe: interaktive Karten und Pläne mit Ebenen, Zeitplan (Gantt), Zeitstrahl der Arbeitsschritte
+Seit 0.3.0 ist sie eine **Präsentation** des Projekts auf interaktiven Karten (Bestand, Konzepte, Planungsentwurf), nur mit Gruppenpasswort. Vorher diente sie der Arbeit der Gruppe: interaktive Karten und Pläne mit Ebenen, Zeitplan (Gantt), Zeitstrahl der Arbeitsschritte
 mit Unterpunkten, Akteursnetz. Später vielleicht mehr.
 
 **Alle Dokumente bleiben in Seafile** (Projekt-Cockpit, Interviews, Protokolle, Literatur). Die App ersetzt Seafile nicht und
@@ -274,6 +274,7 @@ Die Spalten stehen im Skript in `FELDER_` (Etappe 1, mit Terminen) und `SPAETER_
 - 0.3.0 (Schritt P.1): Umbau zur Präsentation. Kapitel Bestand, Analysen, Fazit als Leaflet-Karten mit Blick auf Johanniskreuz, Seitenleiste und anklickbaren Gebäuden. Texte aus den neuen Blättern `seitenleisten` und `objekte`. Arbeitsbereiche über `features` ausgeschaltet.
 - 0.3.1 (Schritt P.2): Gebäudeebene für „Bestand“ (38 Umrisse, 9 anklickbare Objekte), gleiche id = ein Objekt, gewähltes Objekt hervorgehoben, Quellenangabe OSM.
 - 0.3.2 (Schritt P.3): Karten-Seiten volle Breite. PC: Kachel links (Knopf „Übersicht Johanniskreuz“, Grundkarte Karte/Luftbild, Ebenen, Objekte), Karte, Seitenleiste rechts nur mit Text. Handy: Karte, Seitenleiste, Kachel. Knopf „⌂ Übersicht“ auch oben rechts in der Karte. Gebäude 19, 20 ergänzt (ohne id), Umriss Haus der Nachhaltigkeit ohne Terrasse (Wunsch der Person).
+- 0.3.8 (Schritt P.7): Wander- und Radwege stehen in der Ebenen-Gruppe „Freizeit und Tourismus“ (Gruppe „Wege“ entfällt). Reiter heißen Bestand, Konzepte, Planungsentwurf (am Handy kurz „Entwurf“); die Kennungen `analysen` und `fazit` bleiben wegen des Sheets. „Daten einlesen“ ist nicht mehr unter „Info“ (`js/einlesen.js` bleibt im Repo, wird aber nicht mehr geladen).
 - 0.3.7 (Schritt P.6): Ebene FNP Johanniskreuz (Gruppe Planung).
 - 0.3.6 (Schritt P.6): Namen der Kreise, Verbandsgemeinden und Gemeinden stehen in den Flächen (Feld `beschriften` = ab Zoomstufe), Grenzen ohne Tooltip und nicht anklickbar. Neue Ebenen LEADER-Region Pfälzerwald plus, Wege (Wandern und Pilgern, Rad und Mountainbike). Grenzen jetzt alle aus Pfalz_Kommunen (Ebenen 6/7/8 getrennt), VG Kaiserslautern-Süd aus ihren Ortsgemeinden zusammengesetzt.
 - 0.3.5 (Schritt P.5): Neue Ebenen in „Bestand“ aus den GIS-Dateien der Gruppe: Besitzverhältnisse, Grenzen (Kreise, Verbandsgemeinden, Gemeinden), Schutzgebiete (Kernzonen, NSG, LSG, Vogelschutz), Bushaltestelle, Aussichtstürme. Feld `an`, Laden erst beim Einschalten, Farbpunkt je Ebene.
@@ -308,7 +309,7 @@ Bilder des T-Lab (Visualisierungen) kommen nicht ins Repo, solange keine Erlaubn
   **Öffentlich erreichbar, aber alle Inhalte nur mit dem Gruppenpasswort.** Möglichst viel auf **interaktiven Karten**: beim Öffnen und Neuladen immer Blick auf Johanniskreuz, Zoom rein und raus.
   Im Bestandsplan lässt sich **jedes Gebäude antippen** und zeigt seine Hintergrundgeschichte. Eine **Seitenleiste** mit Text, die nur erscheint, wenn es Text gibt.
   Was nicht auf Karten dargestellt wird (zum Beispiel die rechtliche Beurteilung), wird vorerst nicht gezeigt. Nach Abschluss kommt vielleicht der Bericht dazu.
-- Kapitel = Karte: `KARTEN` in `js/config.js` (Bestand, Analysen, Fazit), Ansicht `js/views/karte.js`, Startansicht `JOHANNISKREUZ` (Mitte 49.336916, 7.82547, Zoom 17). Knopf ⌂ führt zurück.
+- Kapitel = Karte: `KARTEN` in `js/config.js` (Bestand, Konzepte, Planungsentwurf; Kennungen `bestand`, `analysen`, `fazit`, Namen seit 0.3.8 auf Wunsch der Person vom 12.12.2026), Ansicht `js/views/karte.js`, Startansicht `JOHANNISKREUZ` (Mitte 49.336916, 7.82547, Zoom 17). Knopf ⌂ führt zurück.
 - **Texte im Sheet, nicht im Repo:** Blatt `seitenleisten` (`seite`, `text`; Seite = `start` oder Kapitel-Kennung) und Blatt `objekte` (`karte`, `objekt`, `titel`, `text`; `objekt` = Eigenschaft `id` im GeoJSON).
   Die Gruppe schreibt direkt ins Sheet, ohne `id`-Spalte (`HANDGEPFLEGT_` im Skript). Texte dürfen einfaches Markdown enthalten (`js/markdown.js`: Überschriften `#`, Absätze, Listen `-`, `> ` Kernaussage, `!! ` Hinweis, Tabellen, `**fett**`, Links nur `https://` oder `#/…`).
 - **Geometrien im Repo** (`karten/<kapitel>/<ebene>.geojson`, WGS 84, Eigenschaften `id` und `name`, keine Texte und keine Personen). Gebäudeumrisse sind ohnehin öffentlich (Liegenschaftskataster, OpenStreetMap). Was die Gruppe nicht öffentlich zeigen will, kommt nicht als Datei ins Repo.
@@ -353,7 +354,7 @@ wer den Link öffnet, meldet sich dort wie gewohnt an.
 
 ### Daten einlesen (ab 0.2.6)
 
-- Unter „Info“ (nur angemeldet). Datei im Format `johanniskreuz-einlesen-1` (Aufbau im Kopf von `js/einlesen.js`).
+- Seit 0.3.8 nicht mehr auf der Seite (Wunsch der Person, 12.12.2026). Vorher: unter „Info“ (nur angemeldet). Datei im Format `johanniskreuz-einlesen-1` (Aufbau im Kopf von `js/einlesen.js`).
 - Jeder Eintrag geht einzeln über `speichern` (gleiche Prüfung wie im Formular). Gleicher Titel an gleicher Stelle wird übersprungen, darum ist zweimal Einlesen harmlos.
 - **Dateien zum Einlesen kommen nie ins Repo** (Projektdaten, Namen). Sie liegen in den Projektdateien oder bei der Person.
 
@@ -430,6 +431,7 @@ wer den Link öffnet, meldet sich dort wie gewohnt an.
 - 0.2.4 (13.11.2026): Startseiten-Kacheln ohne Beschreibung.
 - 0.2.5 (13.11.2026): Termine im Skript, Zeitstrahl und Gantt.
 - 0.2.6 (13.11.2026): Daten einlesen (Gantt der Gruppe).
+- 0.3.8 (12.12.2026): Wege unter Freizeit und Tourismus, Reiter Konzepte und Planungsentwurf, Daten einlesen entfernt.
 - 0.3.7 (12.12.2026): FNP-Ebene.
 - 0.3.6 (12.12.2026): Namen in Flächen, LEADER-Region, Wander- und Radwege.
 - 0.3.5 (12.12.2026): Neue Ebenen Besitz, Grenzen, Schutzgebiete, Haltestelle, Aussichtstürme.
