@@ -2,7 +2,8 @@
 // #/<kapitel> → Karte mit Blick auf Johanniskreuz, Zoom mit Knöpfen, Mausrad oder zwei Fingern.
 // Seitenleiste: Text aus dem Sheet (Blatt „seitenleisten“, Seite = Kapitel). Ohne Text keine Seitenleiste.
 // Antippen eines Gebäudes zeigt seine Geschichte (Blatt „objekte“) in der Seitenleiste.
-// Unter der Karte: Grundkarte wählen, Ebenen ein- und ausschalten, Liste der Objekte (auch ohne Maus und Finger bedienbar).
+// Kachel links neben der Karte (am Handy darunter): Knopf zur Übersicht, Grundkarte wählen, Ebenen ein- und ausschalten,
+// Liste der Objekte (auch ohne Maus und Finger bedienbar). Am PC reicht die Karte fast bis zum rechten Rand (ab 0.3.2).
 
 import { KARTEN, JOHANNISKREUZ } from '../config.js';
 import { el } from '../ui/dom.js';
@@ -35,6 +36,7 @@ let karte = null;   // aktuelle Leaflet-Karte, wird beim Seitenwechsel entfernt
 
 export function render(container, ctx) {
     if (karte) { karte.remove(); karte = null; }
+    hervorgehoben = [];
 
     const kapitel = KARTEN.find((k) => k.id === ctx.route);
     if (!kapitel) { nichtgefunden.render(container); return; }
@@ -42,11 +44,11 @@ export function render(container, ctx) {
 
     const flaeche = el('div', { class: 'karte', attrs: { role: 'region', 'aria-label': 'Karte ' + kapitel.titel } });
     const leiste = el('aside', { class: 'seitenleiste', attrs: { 'aria-live': 'polite', hidden: true } });
-    const seite = el('div', { class: 'karte-seite' }, [el('div', { class: 'karte-rahmen' }, [flaeche]), leiste]);
+    const steuerung = el('aside', { class: 'karte-steuerung', attrs: { 'aria-label': 'Ebenen und Ansicht' } });
+    const seite = el('div', { class: 'karte-seite' }, [steuerung, el('div', { class: 'karte-rahmen' }, [flaeche]), leiste]);
     const meldung = el('p', { class: 'meldung', attrs: { role: 'alert', hidden: true } });
-    const steuerung = el('div', { class: 'karte-steuerung' });
 
-    container.append(el('h1', { class: 'karte-titel', text: kapitel.titel }), meldung, seite, steuerung);
+    container.append(el('h1', { class: 'karte-titel', text: kapitel.titel }), meldung, seite);
 
     const zustand = { kapitel, leiste, texte: null, uebersicht: '' };
 
@@ -82,17 +84,23 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
     });
     const diese = karte;
 
-    // Knopf „Johanniskreuz“: zurück zur Startansicht
+    // Zurück zur Standardansicht (Übersicht Johanniskreuz): Knopf in der Karte und in der Kachel
+    const zurStart = () => {
+        diese.setView(JOHANNISKREUZ.mitte, JOHANNISKREUZ.zoom);
+        zeigeUebersicht(zustand);
+    };
     const Heim = L.Control.extend({
-        options: { position: 'topleft' },
+        options: { position: 'topright' },
         onAdd() {
-            const knopf = el('button', { class: 'karte-heim', text: '⌂', attrs: { type: 'button', title: 'Zurück nach Johanniskreuz', 'aria-label': 'Zurück nach Johanniskreuz' } });
+            const knopf = el('button', { class: 'karte-heim', text: '⌂ Übersicht', attrs: { type: 'button', title: 'Zurück zur Übersicht Johanniskreuz' } });
             L.DomEvent.disableClickPropagation(knopf);
-            knopf.addEventListener('click', () => diese.setView(JOHANNISKREUZ.mitte, JOHANNISKREUZ.zoom));
+            knopf.addEventListener('click', zurStart);
             return knopf;
         }
     });
     new Heim().addTo(karte);
+    steuerung.append(el('button', { class: 'knopf karte-uebersicht', text: '⌂ Übersicht Johanniskreuz', attrs: { type: 'button' }, on: { click: zurStart } }));
+    zustand.groesse = () => setTimeout(() => { if (karte === diese) diese.invalidateSize(); }, 50);
 
     // Grundkarte wählen
     const grund = {};
@@ -173,11 +181,15 @@ function zeichneEbene(L, zustand, ebene, geo, liste) {
 
 // Objekt öffnen: Geschichte zeigen, alle zugehörigen Flächen hervorheben und in den Blick nehmen.
 let hervorgehoben = [];
-function oeffne(zustand, ebene, id, gruppe) {
+function hervorheben(teile) {
     hervorgehoben.forEach((t) => t.getElement && t.getElement() && t.getElement().classList.remove('karte-gewaehlt'));
-    hervorgehoben = gruppe.teile;
+    hervorgehoben = teile;
     hervorgehoben.forEach((t) => t.getElement && t.getElement() && t.getElement().classList.add('karte-gewaehlt'));
+}
+
+function oeffne(zustand, ebene, id, gruppe) {
     zeigeObjekt(zustand, ebene, id, gruppe.name);
+    hervorheben(gruppe.teile);
     const L = window.L;
     const grenzen = L.featureGroup(gruppe.teile).getBounds();
     if (grenzen.isValid()) karte.fitBounds(grenzen, { maxZoom: 18, padding: [40, 40] });
@@ -186,13 +198,16 @@ function oeffne(zustand, ebene, id, gruppe) {
 // Seitenleiste mit dem Text des Kapitels, oder ausgeblendet, wenn es keinen gibt.
 function zeigeUebersicht(zustand) {
     const { leiste, uebersicht } = zustand;
+    hervorheben([]);
     if (!uebersicht) {
         leiste.hidden = true;
         leiste.replaceChildren();
+        if (zustand.groesse) zustand.groesse();
         return;
     }
     leiste.replaceChildren(el('div', { class: 'text' }, markdownZuKnoten(uebersicht)));
     leiste.hidden = false;
+    if (zustand.groesse) zustand.groesse();
 }
 
 // Seitenleiste mit der Geschichte eines Objekts
@@ -214,6 +229,7 @@ function zeigeObjekt(zustand, ebene, id, name) {
     );
     leiste.hidden = false;
     leiste.scrollTop = 0;
+    if (zustand.groesse) zustand.groesse();
     // Am Handy steht die Seitenleiste unter der Karte: dorthin scrollen
     if (window.matchMedia('(max-width: 767px)').matches) leiste.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
