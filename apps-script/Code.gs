@@ -4,7 +4,7 @@
 // Bereitstellen als Web-App: Ausführen als „Ich“, Zugriff „Jeder“.
 // Das Passwort steht NICHT hier, sondern in den Skripteigenschaften (APP_PIN).
 // Ohne richtiges Passwort gibt das Skript keine Daten heraus.
-// Siehe docs/STAND.md 2.2 und 2.3, Etappe 1: docs/PLAN-ETAPPE-1.md.
+// Siehe docs/STAND.md 2.2 und 2.3.
 // =====================================================
 
 // --- 0. AUFBAU DER BLÄTTER ---
@@ -69,6 +69,19 @@ var FELDER_ = {
     wiederholung: { art: "wahl", werte: WIEDERHOLUNG_ },
     bis: { art: "datum" },
     notiz: { art: "text", max: 2000 }
+  },
+  // Präsentation (ab 0.3.0). Die Gruppe schreibt die Texte direkt ins Sheet; die App liest sie nur.
+  // seitenleisten: seite = „start“ oder Kennung eines Kapitels („bestand“, „analysen“, „fazit“). Leerer Text = keine Seitenleiste.
+  seitenleisten: {
+    seite: { art: "text", max: 60, pflicht: true },
+    text: { art: "text", max: 20000 }
+  },
+  // objekte: Geschichte zu einem Objekt auf einer Karte. karte = Kapitel („bestand“), objekt = Eigenschaft „id“ im GeoJSON.
+  objekte: {
+    karte: { art: "text", max: 60, pflicht: true },
+    objekt: { art: "text", max: 120, pflicht: true },
+    titel: { art: "text", max: 200 },
+    text: { art: "text", max: 20000 }
   }
 };
 
@@ -77,6 +90,16 @@ var SPAETER_ = {
   akteure: ["name", "typ", "feld", "einfluss", "interesse", "notiz"],
   beziehungen: ["von", "nach", "art", "staerke", "quelle"]
 };
+
+// Blätter, die die Gruppe direkt im Sheet ausfüllt (ab 0.3.0). Zeilen ohne id werden trotzdem gelesen.
+var HANDGEPFLEGT_ = ["seitenleisten", "objekte"];
+
+function pflichtDa_(name, z, sp) {
+  var felder = FELDER_[name];
+  return Object.keys(felder).every(function (k) {
+    return !felder[k].pflicht || (sp[k] != null && String(z[sp[k]]).trim() !== "");
+  });
+}
 
 var MIN_PIN_LAENGE_ = 12;
 
@@ -294,14 +317,18 @@ function pruefeEingabe_(name, daten, teil) {
 
 // --- 3. AKTIONEN ---
 
-// Alle Daten für Arbeitsschritte, ToDos und Gantt auf einmal (ohne gelöschte)
+// Alle Daten auf einmal (ohne gelöschte): Arbeitsschritte, ToDos, Gantt und ab 0.3.0 die Texte der Präsentation
 function liste_() {
   var out = {};
   Object.keys(FELDER_).forEach(function (name) {
     var sheet = blatt_(name);
     var sp = spalten_(sheet);
     out[name] = zeilen_(sheet)
-      .filter(function (z) { return String(z[sp.id]).trim() && !istWahr_(z[sp.geloescht]); })
+      .filter(function (z) {
+        // Von Hand gepflegte Blätter brauchen keine id: Es reicht, dass die Pflichtspalten gefüllt sind.
+        var da = HANDGEPFLEGT_.indexOf(name) >= 0 ? pflichtDa_(name, z, sp) : String(z[sp.id]).trim();
+        return da && !istWahr_(z[sp.geloescht]);
+      })
       .map(function (z) { return eintragAus_(name, z, sp); });
   });
   return out;

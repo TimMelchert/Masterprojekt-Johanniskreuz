@@ -1,7 +1,7 @@
 // Masterprojekt Johanniskreuz – Start, Leiste, Routing (#/<bereich>) und Hinweis auf neue Version.
-// Ohne Anmeldung gibt es nur die Startseite und „Info“ (docs/STAND.md 2.1).
+// Ab 0.3.0: Die Kapitel der Präsentation (KARTEN in js/config.js) sind Karten. Alles außer Start und Info nur mit Anmeldung (docs/STAND.md 2.1).
 
-import { VERSION, features, BEREICHE } from './config.js';
+import { VERSION, features, BEREICHE, KARTEN } from './config.js';
 import { el, leeren } from './ui/dom.js';
 import { istAngemeldet } from './store.js';
 import { wendeAussehenAn } from './ui/aussehen.js';
@@ -13,14 +13,17 @@ import * as arbeitsschritte from './views/arbeitsschritte.js';
 import * as todos from './views/todos.js';
 import * as zeitplan from './views/zeitplan.js';
 import * as nichtgefunden from './views/nichtgefunden.js';
+import * as karte from './views/karte.js';
+import { texteVergessen } from './texte.js';
 
 const aktiv = BEREICHE.filter((b) => features[b.id]);
 
 // Adresse → Ansicht. Bereiche ohne eigene Ansicht zeigen bis zu ihrer Etappe einen Platzhalter.
 const ANSICHTEN = { '': start, start, info, arbeitsschritte, todos, zeitplan };
 aktiv.forEach((b) => { if (!ANSICHTEN[b.id]) ANSICHTEN[b.id] = platzhalter; });
+KARTEN.forEach((k) => { ANSICHTEN[k.id] = karte; });
 
-// Leiste: Start und alle Bereiche, nur wenn angemeldet. Wird nur neu gebaut, wenn sich etwas ändert.
+// Leiste (nur angemeldet): Start, Kapitel der Präsentation und eingeschaltete Arbeitsbereiche. Wird nur neu gebaut, wenn sich etwas ändert.
 let leisteFuer = null;
 function baueLeiste(angemeldet) {
     if (leisteFuer === angemeldet) return;
@@ -29,7 +32,7 @@ function baueLeiste(angemeldet) {
     leeren(leiste);
     leiste.hidden = !angemeldet;
     if (!angemeldet) return;
-    const eintraege = [{ id: 'start', titel: 'Start', kurz: 'Start', feld: null }, ...aktiv];
+    const eintraege = [{ id: 'start', titel: 'Start', kurz: 'Start', feld: null }, ...KARTEN, ...aktiv];
     eintraege.forEach((b) => {
         leiste.append(el('a', {
             class: 'reiter-link',
@@ -119,7 +122,7 @@ if (imRahmen) {
 } else {
     window.addEventListener('hashchange', zeigeAnsicht);
     // Anmelden, Abmelden oder Passwort ungültig: Leiste und Seite neu zeichnen
-    window.addEventListener('johanniskreuz-abgemeldet', () => { vergessen(); zeigeAnsicht(); });
+    window.addEventListener('johanniskreuz-abgemeldet', () => { vergessen(); texteVergessen(); zeigeAnsicht(); });
     zeigeAnsicht();
 
     if ('serviceWorker' in navigator) {
