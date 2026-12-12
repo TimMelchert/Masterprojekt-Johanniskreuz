@@ -2,7 +2,7 @@
 // Hier steht KEIN Passwort. Das Passwort steht nur in den Skripteigenschaften (APP_PIN) und im Gerät nach der Anmeldung.
 
 // Muss exakt gleich sein wie VERSION in sw.js.
-export const VERSION = '0.3.7';
+export const VERSION = '0.3.8';
 
 // Adresse des Google Apps Scripts (Web-App, endet auf /exec). Kein Geheimnis: Ohne Passwort gibt das Skript nichts heraus.
 export const API_URL = 'https://script.google.com/macros/s/AKfycbypg3uMEsMjK_yhhCZwgSvTV94te0wIxIc6khdte5k0hl0UAWNL3bCR8RG1RexZlyGj/exec';
@@ -18,7 +18,8 @@ export const features = {
     akteure: false
 };
 
-// Kapitel der Präsentation (ab 0.3.0). Jedes Kapitel ist eine interaktive Karte mit Seitenleiste.
+// Kapitel der Präsentation (ab 0.3.0). Ab 0.3.8 heißen sie Bestand, Konzepte, Planungsentwurf; die Kennungen „analysen“ und „fazit“ bleiben, weil das Sheet sie nutzt.
+// Jedes Kapitel ist eine interaktive Karte mit Seitenleiste.
 // Alles nur nach Anmeldung (Gruppenpasswort). Texte für Seitenleisten und Gebäude stehen im Google Sheet
 // (Blätter „seitenleisten“ und „objekte“), die Kartenebenen als GeoJSON in karten/ (nur öffentliche Geometrien, keine Texte).
 // ebenen: datei = GeoJSON in WGS 84, art = Darstellung (css/components.css Abschnitt 10), klickbar = Objekte mit „id“ öffnen ihre Geschichte,
@@ -53,15 +54,15 @@ export const KARTEN = [
           quelle: 'FNP: VG Kaiserslautern-Süd, Fortschreibung Stand 12/2013 (WSW & Partner), Flächen aus dem Plan übernommen' },
         { id: 'haltestellen', titel: 'Bushaltestelle', gruppe: 'Erreichbarkeit', datei: 'karten/bestand/haltestellen.geojson', art: 'haltestelle',
           quelle: 'Haltestelle: eigene Erhebung der Projektgruppe' },
-        { id: 'wandern', titel: 'Wandern und Pilgern', gruppe: 'Wege', datei: 'karten/wege/wandern.geojson', art: 'weg',
+        { id: 'wandern', titel: 'Wandern und Pilgern', gruppe: 'Freizeit und Tourismus', datei: 'karten/wege/wandern.geojson', art: 'weg',
           quelle: 'Touren: Zentrum Pfälzerwald Touristik, über outdooractive' },
-        { id: 'rad', titel: 'Rad und Mountainbike', gruppe: 'Wege', datei: 'karten/wege/rad.geojson', art: 'weg',
+        { id: 'rad', titel: 'Rad und Mountainbike', gruppe: 'Freizeit und Tourismus', datei: 'karten/wege/rad.geojson', art: 'weg',
           quelle: 'Touren: Zentrum Pfälzerwald Touristik, über outdooractive' },
         { id: 'aussichtstuerme', titel: 'Aussichtstürme', gruppe: 'Freizeit und Tourismus', datei: 'karten/bestand/aussichtstuerme.geojson', art: 'aussichtsturm',
           quelle: 'Aussichtstürme: Zusammenstellung der Projektgruppe' }
     ] },
-    { id: 'analysen', titel: 'Analysen', kurz: 'Analysen', feld: 'c', ebenen: [] },
-    { id: 'fazit',    titel: 'Fazit',    kurz: 'Fazit',    feld: 'e', ebenen: [] }
+    { id: 'analysen', titel: 'Konzepte', kurz: 'Konzepte', feld: 'c', ebenen: [] },
+    { id: 'fazit',    titel: 'Planungsentwurf', kurz: 'Entwurf',    feld: 'e', ebenen: [] }
 ];
 
 // Beim Öffnen und Neuladen jeder Karte: Blick auf Johanniskreuz (Mitte nach Wikipedia, 49°20′13″N 7°49′32″E).
