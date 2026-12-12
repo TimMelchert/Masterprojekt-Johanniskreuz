@@ -2,8 +2,10 @@
 // #/<kapitel> → Karte mit Blick auf Johanniskreuz, Zoom mit Knöpfen, Mausrad oder zwei Fingern.
 // Seitenleiste: Text aus dem Sheet (Blatt „seitenleisten“, Seite = Kapitel). Ohne Text keine Seitenleiste.
 // Antippen eines Gebäudes zeigt seine Geschichte (Blatt „objekte“) in der Seitenleiste.
-// Kachel links neben der Karte (am Handy darunter): Knopf zur Übersicht, Grundkarte wählen, Ebenen ein- und ausschalten,
-// keine Liste der Objekte (Wunsch der Person, 0.3.3). Am PC reicht die Karte fast bis zum rechten Rand (ab 0.3.2).
+// Kachel links neben der Karte (am Handy darunter): Grundkarte wählen (Umschalter), Ebenen ein- und ausschalten,
+// Ebenen nach „gruppe“ (js/config.js) in aufklappbaren Gruppen, platzsparend für viele Ebenen (ab 0.3.4).
+// Keine Liste der Objekte (0.3.3). Zurück zur Übersicht nur mit dem Knopf oben rechts in der Karte (0.3.4).
+// Am PC reicht die Karte fast bis zum rechten Rand (ab 0.3.2).
 
 import { KARTEN, JOHANNISKREUZ } from '../config.js';
 import { el } from '../ui/dom.js';
@@ -84,7 +86,7 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
     });
     const diese = karte;
 
-    // Zurück zur Standardansicht (Übersicht Johanniskreuz): Knopf in der Karte und in der Kachel
+    // Zurück zur Standardansicht (Übersicht Johanniskreuz): Knopf oben rechts in der Karte
     const zurStart = () => {
         diese.setView(JOHANNISKREUZ.mitte, JOHANNISKREUZ.zoom);
         zeigeUebersicht(zustand);
@@ -99,14 +101,13 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
         }
     });
     new Heim().addTo(karte);
-    steuerung.append(el('button', { class: 'knopf karte-uebersicht', text: '⌂ Übersicht Johanniskreuz', attrs: { type: 'button' }, on: { click: zurStart } }));
     zustand.groesse = () => setTimeout(() => { if (karte === diese) diese.invalidateSize(); }, 50);
 
-    // Grundkarte wählen
+    // Grundkarte wählen: Umschalter in einer Zeile
     const grund = {};
     GRUNDKARTEN.forEach((g) => { grund[g.id] = g.neu(L); });
     grund.karte.addTo(karte);
-    const wahl = el('fieldset', { class: 'wahl karte-wahl' }, [el('legend', { text: 'Grundkarte' })]);
+    const wahl = el('fieldset', { class: 'karte-umschalter' }, [el('legend', { text: 'Grundkarte' })]);
     GRUNDKARTEN.forEach((g, i) => {
         const knopf = el('input', { attrs: { type: 'radio', name: 'grundkarte', id: 'grund-' + g.id, value: g.id, checked: i === 0 } });
         knopf.addEventListener('change', () => {
@@ -114,7 +115,7 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
             grund[g.id].addTo(diese);
             grund[g.id].bringToBack();
         });
-        wahl.append(el('label', { class: 'wahl-feld', attrs: { for: 'grund-' + g.id } }, [knopf, el('span', { text: g.titel })]));
+        wahl.append(knopf, el('label', { attrs: { for: 'grund-' + g.id }, text: g.titel }));
     });
     steuerung.append(wahl);
 
@@ -123,12 +124,31 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
         steuerung.append(el('p', { class: 'hinweis', text: 'Für dieses Kapitel gibt es noch keine Kartenebenen.' }));
         return;
     }
-    const ebenenWahl = el('fieldset', { class: 'wahl karte-wahl' }, [el('legend', { text: 'Ebenen' })]);
+    // Ebenen nach Gruppen. Die erste Gruppe ist aufgeklappt, die anderen zu.
+    // Neben dem Gruppennamen steht, wie viele Ebenen eingeschaltet sind.
+    const ebenenWahl = el('div', { class: 'karte-ebenen' }, [el('h2', { class: 'karte-steuerung-titel', text: 'Ebenen' })]);
     steuerung.append(ebenenWahl);
+    const gruppen = new Map();   // Name → { liste, zaehler, haken: [] }
+    const zaehle = (g) => { g.zaehler.textContent = g.haken.filter((h) => h.checked).length + '/' + g.haken.length; };
+    const gruppeFuer = (name) => {
+        if (gruppen.has(name)) return gruppen.get(name);
+        const zaehler = el('span', { class: 'karte-gruppe-zahl' });
+        const liste = el('div', { class: 'karte-gruppe-liste' });
+        const kasten = el('details', { class: 'karte-gruppe', attrs: { open: gruppen.size === 0 } },
+            [el('summary', {}, [el('span', { text: name }), zaehler]), liste]);
+        ebenenWahl.append(kasten);
+        const g = { liste, zaehler, haken: [] };
+        gruppen.set(name, g);
+        return g;
+    };
 
     zustand.kapitel.ebenen.forEach((ebene) => {
+        const g = gruppeFuer(String(ebene.gruppe || 'Weitere'));
         const haken = el('input', { attrs: { type: 'checkbox', id: 'ebene-' + ebene.id, checked: true } });
-        ebenenWahl.append(el('label', { class: 'wahl-feld', attrs: { for: 'ebene-' + ebene.id } }, [haken, el('span', { text: ebene.titel })]));
+        g.haken.push(haken);
+        zaehle(g);
+        haken.addEventListener('change', () => zaehle(g));
+        g.liste.append(el('label', { class: 'karte-ebene', attrs: { for: 'ebene-' + ebene.id } }, [haken, el('span', { text: ebene.titel })]));
 
         fetch(ebene.datei, { cache: 'no-cache' })
             .then((a) => {
@@ -143,7 +163,9 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
                 haken.addEventListener('change', () => (haken.checked ? schicht.addTo(diese) : diese.removeLayer(schicht)));
             })
             .catch((e) => {
+                haken.checked = false;
                 haken.disabled = true;
+                zaehle(g);
                 zeigeFehler(meldung, e.message);
             });
     });
