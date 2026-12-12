@@ -2,7 +2,7 @@
 // Hier steht KEIN Passwort. Das Passwort steht nur in den Skripteigenschaften (APP_PIN) und im Gerät nach der Anmeldung.
 
 // Muss exakt gleich sein wie VERSION in sw.js.
-export const VERSION = '0.3.6';
+export const VERSION = '0.3.7';
 
 // Adresse des Google Apps Scripts (Web-App, endet auf /exec). Kein Geheimnis: Ohne Passwort gibt das Skript nichts heraus.
 export const API_URL = 'https://script.google.com/macros/s/AKfycbypg3uMEsMjK_yhhCZwgSvTV94te0wIxIc6khdte5k0hl0UAWNL3bCR8RG1RexZlyGj/exec';
@@ -49,6 +49,8 @@ export const KARTEN = [
           quelle: 'Schutzgebiete: © LANIS Rheinland-Pfalz, dl-de/by-2-0' },
         { id: 'vsg', titel: 'Vogelschutzgebiete', gruppe: 'Natur und Schutz', datei: 'karten/schutz/vogelschutzgebiete.geojson', art: 'vsg',
           quelle: 'Schutzgebiete: © LANIS Rheinland-Pfalz, dl-de/by-2-0' },
+        { id: 'fnp', titel: 'Flächennutzungsplan (2013)', gruppe: 'Planung', datei: 'karten/planung/fnp.geojson', art: 'fnp',
+          quelle: 'FNP: VG Kaiserslautern-Süd, Fortschreibung Stand 12/2013 (WSW & Partner), Flächen aus dem Plan übernommen' },
         { id: 'haltestellen', titel: 'Bushaltestelle', gruppe: 'Erreichbarkeit', datei: 'karten/bestand/haltestellen.geojson', art: 'haltestelle',
           quelle: 'Haltestelle: eigene Erhebung der Projektgruppe' },
         { id: 'wandern', titel: 'Wandern und Pilgern', gruppe: 'Wege', datei: 'karten/wege/wandern.geojson', art: 'weg',

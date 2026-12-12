@@ -42,6 +42,13 @@
     --karte-pilgern: #F9A825;
     --karte-rad: #1976D2;
     --karte-mtb: #00796B;
+    /* FNP-Farben nach der Planzeichenverordnung (wie im Plan) */
+    --fnp-wohnen: #FF8080;
+    --fnp-sonderbau: #FF8000;
+    --fnp-gemeinbedarf: #FF80BF;
+    --fnp-verkehr: #FFBF00;
+    --fnp-landwirtschaft: #A6DE00;
+    --fnp-wald: #00DEA6;
     --karte-name-rand: rgba(255, 255, 255, 0.85);
 
     /* Kopfzeile: Dunkelblau aus den Tabellenköpfen des Cockpits, hell und dunkel gleich */

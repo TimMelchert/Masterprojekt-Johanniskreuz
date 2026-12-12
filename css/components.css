@@ -733,6 +733,16 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .karte-name-grenze-gemeinde span { font-size: 0.7rem; font-weight: 600; }
 .karte-name-leader span { font-size: 0.9rem; color: var(--karte-leader); }
 
+/* FNP (ab 0.3.7) */
+.karte-flaeche.karte-fnp { fill-opacity: 0.5; stroke-width: 0.8; stroke: var(--kopf-grund); }
+.karte-fnp-wohnen { fill: var(--fnp-wohnen); }
+.karte-fnp-sonderbau { fill: var(--fnp-sonderbau); }
+.karte-fnp-gemeinbedarf { fill: var(--fnp-gemeinbedarf); }
+.karte-fnp-verkehr { fill: var(--fnp-verkehr); }
+.karte-fnp-landwirtschaft { fill: var(--fnp-landwirtschaft); }
+.karte-fnp-wald { fill: var(--fnp-wald); fill-opacity: 0.3; }
+.karte-ebene-farbe.karte-fnp { background: linear-gradient(90deg, var(--fnp-sonderbau) 33%, var(--fnp-gemeinbedarf) 33% 66%, var(--fnp-landwirtschaft) 66%); }
+
 /* Farbpunkt neben dem Namen der Ebene in der Kachel */
 .karte-ebene-farbe { width: 0.8rem; height: 0.8rem; border-radius: 3px; flex: none; margin-left: auto; border: 2px solid var(--linie); }
 .karte-ebene-farbe.karte-grenze-kreis, .karte-ebene-farbe.karte-grenze-vg, .karte-ebene-farbe.karte-grenze-gemeinde { border-color: var(--karte-grenze); }
