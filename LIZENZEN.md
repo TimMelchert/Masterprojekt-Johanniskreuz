@@ -37,3 +37,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - Karte: basemap.de Web Raster, © GeoBasis-DE / BKG, Lizenz CC BY 4.0
 - Luftbild: Digitale Orthophotos DOP20 Rheinland-Pfalz, © GeoBasis-DE / LVermGeoRP, Datenlizenz Deutschland – Namensnennung 2.0
+
+## Kartenebenen (Dateien in `karten/`)
+
+- Gebäude, Grenzen (Kreise, Verbandsgemeinden, Gemeinden): © OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0, über Overture Maps bzw. Geofabrik
+- Schutzgebiete (Kernzonen Biosphärenreservat, Naturschutz-, Landschaftsschutz-, Vogelschutzgebiete): © LANIS Rheinland-Pfalz (Landschaftsinformationssystem der Naturschutzverwaltung), Datenlizenz Deutschland – Namensnennung 2.0; Geometrien vereinfacht und nach WGS 84 umgerechnet
+- Besitzverhältnisse, Bushaltestelle, Aussichtstürme: eigene Erhebung bzw. Zusammenstellung der Projektgruppe

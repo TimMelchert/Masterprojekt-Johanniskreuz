@@ -25,6 +25,19 @@
     --schritt-grau: #BDBDBD;
     --schrift-auf-feld: #1B1F23;
 
+    /* Kartenebenen (ab 0.3.5). Gleich in hell und dunkel, weil die Grundkarte gleich bleibt. */
+    --karte-grenze: #4A148C;
+    --karte-kernzone: #1B5E20;
+    --karte-nsg: #388E3C;
+    --karte-lsg: #9E9D24;
+    --karte-vsg: #0277BD;
+    --karte-besitz-land: #2E7D32;
+    --karte-besitz-kommunal: #1565C0;
+    --karte-besitz-privat: #EF6C00;
+    --karte-besitz-unbekannt: #757575;
+    --karte-haltestelle: #C2185B;
+    --karte-turm: #6D4C41;
+
     /* Kopfzeile: Dunkelblau aus den Tabellenköpfen des Cockpits, hell und dunkel gleich */
     --kopf-grund: #1F3A4D;
     --kopf-schrift: #F4F6F8;

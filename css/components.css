@@ -627,7 +627,7 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .karte-steuerung { display: grid; gap: 0.9rem; align-content: start; padding: 0.75rem 0.8rem; font-size: 0.95rem; }
 .karte-steuerung-titel,
 .karte-umschalter legend { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--schrift-leise); margin: 0 0 0.35rem; padding: 0; }
-.karte-umschalter { border: none; margin: 0; padding: 0; display: flex; }
+.karte-umschalter { border: none; margin: 0; padding: 0; display: flex; min-width: 0; }
 .karte-umschalter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .karte-umschalter label {
     flex: 1;
@@ -652,13 +652,15 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .karte-gruppe-liste { display: grid; padding: 0 0 0.4rem 0.4rem; }
 .karte-ebene { display: flex; align-items: center; gap: 0.45rem; min-height: 30px; cursor: pointer; line-height: 1.2; }
 .karte-ebene input { width: 1rem; height: 1rem; flex: none; margin: 0; }
+.karte-ebene > span:not(.karte-ebene-farbe) { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+.karte-steuerung { min-width: 0; }
 @media (pointer: coarse) {
     .karte-ebene, .karte-gruppe summary { min-height: 40px; align-items: center; }
 }
 
 @media (min-width: 768px) {
-    .karte-seite { grid-template-columns: 13rem minmax(0, 1fr); grid-template-areas: "steuerung karte"; align-items: start; }
-    .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: 13rem minmax(0, 1fr) 22rem; grid-template-areas: "steuerung karte leiste"; }
+    .karte-seite { grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "steuerung karte"; align-items: start; }
+    .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: 15rem minmax(0, 1fr) 22rem; grid-template-areas: "steuerung karte leiste"; }
     .karte { height: calc(100vh - 170px); }
     .seitenleiste, .karte-steuerung { max-height: calc(100vh - 170px); overflow-y: auto; }
 }
@@ -685,8 +687,44 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .karte-gewaehlt { stroke-width: 4; fill-opacity: 1; }
 .karte-punkt { stroke: var(--kopf-grund); stroke-width: 2; fill: var(--feld-b); fill-opacity: 0.9; }
 
+/* Weitere Ebenen (ab 0.3.5). Grenzen nur als Linien, Schutzgebiete halbdurchsichtig. */
+.karte-flaeche.karte-grenze-kreis,
+.karte-flaeche.karte-grenze-vg,
+.karte-flaeche.karte-grenze-gemeinde { fill: none; stroke: var(--karte-grenze); }
+.karte-flaeche.karte-grenze-kreis { stroke-width: 3.5; }
+.karte-flaeche.karte-grenze-vg { stroke-width: 2.2; stroke-dasharray: 8 4; }
+.karte-flaeche.karte-grenze-gemeinde { stroke-width: 1.2; stroke-dasharray: 3 3; }
+.karte-flaeche.karte-kernzone { fill: var(--karte-kernzone); stroke: var(--karte-kernzone); fill-opacity: 0.35; stroke-width: 1.5; }
+.karte-flaeche.karte-nsg { fill: var(--karte-nsg); stroke: var(--karte-nsg); fill-opacity: 0.3; stroke-width: 1.5; }
+.karte-flaeche.karte-lsg { fill: var(--karte-lsg); stroke: var(--karte-lsg); fill-opacity: 0.25; stroke-width: 1.5; }
+.karte-flaeche.karte-vsg { fill: var(--karte-vsg); stroke: var(--karte-vsg); fill-opacity: 0.12; stroke-width: 2; stroke-dasharray: 6 4; }
+.karte-flaeche.karte-besitz { fill-opacity: 0.4; stroke-width: 1.5; }
+.karte-besitz-landesforsten { fill: var(--karte-besitz-land); stroke: var(--karte-besitz-land); }
+.karte-besitz-kommunal { fill: var(--karte-besitz-kommunal); stroke: var(--karte-besitz-kommunal); }
+.karte-besitz-privat { fill: var(--karte-besitz-privat); stroke: var(--karte-besitz-privat); }
+.karte-besitz-unbekannt { fill: var(--karte-besitz-unbekannt); stroke: var(--karte-besitz-unbekannt); }
+.karte-punkt.karte-haltestelle { fill: var(--karte-haltestelle); stroke: var(--kopf-schrift); }
+.karte-punkt.karte-aussichtsturm { fill: var(--karte-turm); stroke: var(--kopf-schrift); }
+
+/* Farbpunkt neben dem Namen der Ebene in der Kachel */
+.karte-ebene-farbe { width: 0.8rem; height: 0.8rem; border-radius: 3px; flex: none; margin-left: auto; border: 2px solid var(--linie); }
+.karte-ebene-farbe.karte-grenze-kreis, .karte-ebene-farbe.karte-grenze-vg, .karte-ebene-farbe.karte-grenze-gemeinde { border-color: var(--karte-grenze); }
+.karte-ebene-farbe.karte-grenze-vg { border-style: dashed; }
+.karte-ebene-farbe.karte-grenze-gemeinde { border-style: dotted; }
+.karte-ebene-farbe.karte-gebaeude { background: var(--feld-e); }
+.karte-ebene-farbe.karte-besitz { background: linear-gradient(90deg, var(--karte-besitz-land) 33%, var(--karte-besitz-kommunal) 33% 66%, var(--karte-besitz-privat) 66%); }
+.karte-ebene-farbe.karte-kernzone { background: var(--karte-kernzone); }
+.karte-ebene-farbe.karte-nsg { background: var(--karte-nsg); }
+.karte-ebene-farbe.karte-lsg { background: var(--karte-lsg); }
+.karte-ebene-farbe.karte-vsg { border-color: var(--karte-vsg); border-style: dashed; }
+.karte-ebene-farbe.karte-haltestelle { background: var(--karte-haltestelle); border-radius: 50%; }
+.karte-ebene-farbe.karte-aussichtsturm { background: var(--karte-turm); border-radius: 50%; }
+
 /* Leaflet: eigene Schrift, größere Zoom-Knöpfe am Handy */
 .leaflet-container { font: inherit; }
+/* Quellenangaben bei vielen Ebenen klein halten, bei Bedarf scrollen (ab 0.3.5) */
+.leaflet-control-attribution { font-size: 0.7rem; line-height: 1.3; max-height: 4em; overflow-y: auto; }
+@media (max-width: 767px) { .leaflet-control-attribution { max-height: 2.7em; } }
 .leaflet-touch .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; }
 
 /* Texte (Markdown aus dem Sheet) */
