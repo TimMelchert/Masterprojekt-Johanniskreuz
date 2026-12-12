@@ -4,7 +4,7 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **0.3.1** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **0.3.3** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/TimMelchert/Masterprojekt-Johanniskreuz (öffentlich)
 - Seite (App): https://timmelchert.github.io/Masterprojekt-Johanniskreuz/ (sobald GitHub Pages eingeschaltet ist)
 - Laufende Etappe: **„Präsentation“ (0.3.x)**, Wunsch der Person vom 09.12.2026: Die Seite wird nicht mehr zum Arbeiten genutzt, sondern präsentiert Bestand, Analysen und Fazit (Abschnitt 4 „Präsentation“). Etappe 1 ist damit beendet; Zeitplan, Arbeitsschritte und ToDos sind ausgeblendet, nicht gelöscht. Nächster Schritt: Geschichten der Gebäude im Sheet (Person), weitere Ebenen für Analysen und Fazit.
@@ -273,6 +273,7 @@ Die Spalten stehen im Skript in `FELDER_` (Etappe 1, mit Terminen) und `SPAETER_
 - 0.2.6 (Schritt 1.5b): „Info“ → „Daten einlesen“: eine vorbereitete JSON-Datei legt viele Einträge auf einmal an (`js/einlesen.js`). Damit kommt das Gantt der Gruppe ins Sheet.
 - 0.3.0 (Schritt P.1): Umbau zur Präsentation. Kapitel Bestand, Analysen, Fazit als Leaflet-Karten mit Blick auf Johanniskreuz, Seitenleiste und anklickbaren Gebäuden. Texte aus den neuen Blättern `seitenleisten` und `objekte`. Arbeitsbereiche über `features` ausgeschaltet.
 - 0.3.1 (Schritt P.2): Gebäudeebene für „Bestand“ (38 Umrisse, 9 anklickbare Objekte), gleiche id = ein Objekt, gewähltes Objekt hervorgehoben, Quellenangabe OSM.
+- 0.3.2 (Schritt P.3): Karten-Seiten volle Breite. PC: Kachel links (Knopf „Übersicht Johanniskreuz“, Grundkarte Karte/Luftbild, Ebenen, Objekte), Karte, Seitenleiste rechts nur mit Text. Handy: Karte, Seitenleiste, Kachel. Knopf „⌂ Übersicht“ auch oben rechts in der Karte. Gebäude 19, 20 ergänzt (ohne id), Umriss Haus der Nachhaltigkeit ohne Terrasse (Wunsch der Person).
 - 0.2.5 (Schritt 1.5a): Termine (Gruppentreffen wöchentlich, Interviews, einzelne Termine, freie Zeiten) im Skript, im Zeitstrahl (wöchentliche oben, einmalige unter ihrem Abschnitt, „Nächste Termine“, „Alle Termine“) und im Gantt (Zeile „Termine“).
 
 ### 3.2 Offen
@@ -309,7 +310,7 @@ Bilder des T-Lab (Visualisierungen) kommen nicht ins Repo, solange keine Erlaubn
 - **Geometrien im Repo** (`karten/<kapitel>/<ebene>.geojson`, WGS 84, Eigenschaften `id` und `name`, keine Texte und keine Personen). Gebäudeumrisse sind ohnehin öffentlich (Liegenschaftskataster, OpenStreetMap). Was die Gruppe nicht öffentlich zeigen will, kommt nicht als Datei ins Repo.
 - Gebäude (ab 0.3.1): `karten/bestand/gebaeude.geojson`, 38 Umrisse aus Overture Maps (OpenStreetMap, ODbL; Quellenangabe in der Karte), zugeordnet von der Person am 12.12.2026. Eigenschaften `nr` (Nummer der Vorschau), `id` (leer = nicht anklickbar, z. B. Wohnhäuser), `name`. Mehrere Flächen mit derselben id = ein Objekt. Privatpersonen (Bewohner) stehen nirgends.
 - Grundkarten: basemap.de (BKG, CC BY 4.0) und Luftbild DOP20 Rheinland-Pfalz (WMS LVermGeo, dl-de/by-2-0), umschaltbar unter der Karte. Adressen in der CSP (`img-src`).
-- Unter der Karte: Grundkarte, Ebenen an/aus und Knöpfe für alle anklickbaren Objekte (bedienbar ohne Karte, Barrierefreiheit).
+- Kachel links neben der Karte (Handy: unter der Seitenleiste): Knopf zur Übersicht, Grundkarte, Ebenen an/aus. **Ausnahme Barrierefreiheit:** keine Liste der Gebäude als Knöpfe (Wunsch der Person, 12.12.2026, 0.3.3); Gebäude öffnen sich nur über die Karte. Karten-Seiten nutzen die volle Breite (Wunsch der Person, 12.12.2026).
 - Arbeitsbereiche (Zeitplan, Arbeitsschritte, ToDos, Karten-Platzhalter, Akteure) sind über `features` ausgeschaltet, nicht gelöscht. `true` setzen = nach Anmeldung wieder da.
 - Das Fazit und Schlussfolgerungen schreibt die Gruppe. Claude formuliert nur aus, was die Person liefert.
 
@@ -421,5 +422,7 @@ wer den Link öffnet, meldet sich dort wie gewohnt an.
 - 0.2.4 (13.11.2026): Startseiten-Kacheln ohne Beschreibung.
 - 0.2.5 (13.11.2026): Termine im Skript, Zeitstrahl und Gantt.
 - 0.2.6 (13.11.2026): Daten einlesen (Gantt der Gruppe).
+- 0.3.3 (12.12.2026): Gebäude 19 und 20 gehören zum Forstamt, Gebäudeliste entfernt.
+- 0.3.2 (12.12.2026): Schritt P.3 Kartenlayout breit, Ebenen-Kachel links, Knopf Übersicht; Gebäude 19 und 20 dazu, Terrasse am HdN entfernt.
 - 0.3.1 (12.12.2026): Schritt P.2 Gebäude von Johanniskreuz in der Karte.
 - 0.3.0 (09.12.2026): Schritt P.1 Umbau zur Präsentation auf Karten (Bestand, Analysen, Fazit), alles mit Passwort.

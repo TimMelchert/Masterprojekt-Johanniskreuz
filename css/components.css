@@ -592,9 +592,15 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 
 .karte-titel { margin-bottom: 0.75rem; }
 
-/* Handy: Karte oben, Seitenleiste darunter. PC: Seitenleiste rechts neben der Karte. */
-.karte-seite { display: grid; gap: 1rem; }
-.karte-rahmen { min-width: 0; }
+/* Karten-Seiten nutzen die ganze Breite (Karte bis fast an den rechten Rand, ab 0.3.2). */
+.inhalt:has(> .karte-seite) { max-width: none; }
+
+/* Handy: Karte, darunter Seitenleiste, darunter die Kachel mit Ebenen.
+   PC: Kachel links, Karte in der Mitte, Seitenleiste rechts (nur wenn es Text gibt). */
+.karte-seite { display: grid; gap: 1rem; grid-template-areas: "karte" "leiste" "steuerung"; }
+.karte-rahmen { grid-area: karte; min-width: 0; }
+.seitenleiste { grid-area: leiste; }
+.karte-steuerung { grid-area: steuerung; }
 .karte {
     height: 62vh;
     min-height: 320px;
@@ -606,38 +612,39 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
     z-index: 0;
 }
 
-.seitenleiste {
+.seitenleiste,
+.karte-steuerung {
     padding: 1rem 1.1rem;
     border-radius: 10px;
     border: 1px solid var(--linie);
-    border-top: 6px solid var(--feld, var(--linie));
     background: var(--kachel);
-    scroll-margin-top: 70px;
 }
+.seitenleiste { border-top: 6px solid var(--feld, var(--linie)); scroll-margin-top: 70px; }
 .seitenleiste h2 { margin-top: 0.25rem; }
 .seitenleiste-zurueck { margin-bottom: 0.75rem; }
 
+.karte-steuerung { display: grid; gap: 1.25rem; align-content: start; }
+.karte-uebersicht { width: 100%; }
+.karte-wahl { flex-direction: column; gap: 0.1rem; }
+.karte-wahl legend { font-size: 1rem; }
+
 @media (min-width: 768px) {
-    .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: minmax(0, 1fr) 22rem; }
-    .karte { height: calc(100vh - 190px); }
-    .seitenleiste { max-height: calc(100vh - 190px); overflow-y: auto; }
+    .karte-seite { grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "steuerung karte"; align-items: start; }
+    .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: 15rem minmax(0, 1fr) 22rem; grid-template-areas: "steuerung karte leiste"; }
+    .karte { height: calc(100vh - 170px); }
+    .seitenleiste, .karte-steuerung { max-height: calc(100vh - 170px); overflow-y: auto; }
 }
 
-.karte-steuerung { display: grid; gap: 1rem; margin-top: 1rem; }
-.karte-wahl legend { font-size: 1rem; }
-.objekt-liste h2 { font-size: 1rem; margin: 0 0 0.5rem; }
-.objekt-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-/* Knopf „Zurück nach Johanniskreuz“ in der Karte */
+/* Knopf „Übersicht“ in der Karte (oben rechts) */
 .karte-heim {
-    width: 34px;
-    height: 34px;
+    min-height: 34px;
+    padding: 0 0.7rem;
     border: 2px solid rgba(0, 0, 0, 0.2);
     border-radius: 4px;
     background: var(--kopf-schrift);
     color: var(--schrift-auf-feld);
-    font-size: 1.2rem;
-    line-height: 1;
+    font: inherit;
+    font-weight: 600;
     cursor: pointer;
 }
 

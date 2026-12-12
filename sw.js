@@ -1,6 +1,6 @@
 // Masterprojekt Johanniskreuz – Service Worker
 // VERSION muss exakt gleich sein wie in js/config.js (bei jeder Änderung beide hochzählen).
-const VERSION = '0.3.1';
+const VERSION = '0.3.3';
 const CACHE_NAME = 'johanniskreuz-' + VERSION;
 
 // App-Hülle: alle Dateien, die die App zum Starten braucht. Neue Dateien hier eintragen.
