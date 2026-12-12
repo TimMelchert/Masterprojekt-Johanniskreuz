@@ -37,6 +37,19 @@
     --karte-besitz-unbekannt: #757575;
     --karte-haltestelle: #C2185B;
     --karte-turm: #6D4C41;
+    --karte-leader: #E65100;
+    --karte-wandern: #D32F2F;
+    --karte-pilgern: #F9A825;
+    --karte-rad: #1976D2;
+    --karte-mtb: #00796B;
+    /* FNP-Farben nach der Planzeichenverordnung (wie im Plan) */
+    --fnp-wohnen: #FF8080;
+    --fnp-sonderbau: #FF8000;
+    --fnp-gemeinbedarf: #FF80BF;
+    --fnp-verkehr: #FFBF00;
+    --fnp-landwirtschaft: #A6DE00;
+    --fnp-wald: #00DEA6;
+    --karte-name-rand: rgba(255, 255, 255, 0.85);
 
     /* Kopfzeile: Dunkelblau aus den Tabellenköpfen des Cockpits, hell und dunkel gleich */
     --kopf-grund: #1F3A4D;

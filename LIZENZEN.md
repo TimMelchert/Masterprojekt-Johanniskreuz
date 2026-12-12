@@ -42,4 +42,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - Gebäude, Grenzen (Kreise, Verbandsgemeinden, Gemeinden): © OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0, über Overture Maps bzw. Geofabrik
 - Schutzgebiete (Kernzonen Biosphärenreservat, Naturschutz-, Landschaftsschutz-, Vogelschutzgebiete): © LANIS Rheinland-Pfalz (Landschaftsinformationssystem der Naturschutzverwaltung), Datenlizenz Deutschland – Namensnennung 2.0; Geometrien vereinfacht und nach WGS 84 umgerechnet
+- LEADER-Region Pfälzerwald plus: aus den Verbandsgemeinde-Grenzen (OpenStreetMap, ODbL) nach der Satzung der LAG zusammengesetzt
+- Wander-, Pilger-, Rad- und Mountainbiketouren: Zentrum Pfälzerwald Touristik, über outdooractive (GPX-Export); Linien vereinfacht, nur Name und Art
+- Flächennutzungsplan Johanniskreuz: VG Kaiserslautern-Süd, Fortschreibung Stand Dezember 2013 (Planverfasser WSW & Partner); Flächen aus dem Plan-PDF übernommen und verortet
 - Besitzverhältnisse, Bushaltestelle, Aussichtstürme: eigene Erhebung bzw. Zusammenstellung der Projektgruppe

@@ -7,7 +7,7 @@
 // Keine Liste der Objekte (0.3.3). Zurück zur Übersicht nur mit dem Knopf oben rechts in der Karte (0.3.4).
 // Am PC reicht die Karte fast bis zum rechten Rand (ab 0.3.2).
 // Ab 0.3.5: Ebenen mit an: true sind beim Öffnen eingeschaltet, alle anderen aus. Eine Datei wird erst geladen,
-// wenn ihre Ebene zum ersten Mal eingeschaltet wird. Große Flächen liegen unter den Gebäuden, Punkte darüber.
+// wenn ihre Ebene zum ersten Mal eingeschaltet wird. Ab 0.3.6: Namen von Flächen (beschriften) ab einer Zoomstufe, Linien (Wege). Große Flächen liegen unter den Gebäuden, Punkte darüber.
 
 import { KARTEN, JOHANNISKREUZ } from '../config.js';
 import { el } from '../ui/dom.js';
@@ -90,6 +90,8 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
     // Reihenfolge: Flächen (Schutzgebiete, Grenzen) unten, Gebäude darüber, Punkte oben
     karte.createPane('flaechen').style.zIndex = 350;
     karte.createPane('punkte').style.zIndex = 450;
+    karte.createPane('namen').style.zIndex = 460;
+    karte.getPane('namen').style.pointerEvents = 'none';
 
     // Zurück zur Standardansicht (Übersicht Johanniskreuz): Knopf oben rechts in der Karte
     const zurStart = () => {
@@ -153,7 +155,7 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
         g.haken.push(haken);
         zaehle(g);
         g.liste.append(el('label', { class: 'karte-ebene', attrs: { for: 'ebene-' + ebene.id } }, [
-            haken, el('span', { text: ebene.titel }), el('span', { class: 'karte-ebene-farbe karte-' + ebene.art, attrs: { 'aria-hidden': 'true' } })
+            haken, el('span', { text: ebene.titel }), el('span', { class: 'karte-ebene-farbe karte-' + ebene.art + ' karte-ebene-' + ebene.id, attrs: { 'aria-hidden': 'true' } })
         ]));
 
         // Datei erst beim ersten Einschalten laden
@@ -171,11 +173,25 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
             }
             return laedt;
         };
+        // Namen der Flächen (nur bei Ebenen mit „beschriften“): sichtbar, wenn eingeschaltet und nah genug
+        let namen = null;
+        const zeigeNamen = () => {
+            if (!namen) return;
+            const sichtbar = haken.checked && diese.getZoom() >= ebene.beschriften;
+            if (sichtbar && !diese.hasLayer(namen)) namen.addTo(diese);
+            if (!sichtbar && diese.hasLayer(namen)) diese.removeLayer(namen);
+        };
+        if (ebene.beschriften) diese.on('zoomend', zeigeNamen);
         const zeige = () => {
             zaehle(g);
-            if (!haken.checked) { if (schicht) diese.removeLayer(schicht); return; }
+            if (!haken.checked) { if (schicht) diese.removeLayer(schicht); zeigeNamen(); return; }
             lade()
-                .then(() => { if (karte === diese && haken.checked) schicht.addTo(diese); })
+                .then(() => {
+                    if (karte !== diese || !haken.checked) return;
+                    schicht.addTo(diese);
+                    if (ebene.beschriften && !namen) namen = beschriftungen(L, schicht, ebene);
+                    zeigeNamen();
+                })
                 .catch((e) => {
                     haken.checked = false;
                     haken.disabled = true;
@@ -195,13 +211,14 @@ function zeichneEbene(L, zustand, ebene, geo) {
         attribution: ebene.quelle || '',
         pane: ebene.klickbar ? 'overlayPane' : 'flaechen',
         // Die Klasse kommt nur aus style (Leaflet überschreibt sonst die Klasse aus pointToLayer)
-        style: (f) => ({ className: (istPunkt(f) ? 'karte-punkt' : 'karte-flaeche') + ' karte-' + ebene.art + klasse(ebene, f) + (ebene.klickbar && f.properties && f.properties.id ? ' karte-klickbar' : '') }),
+        style: (f) => ({ className: (istPunkt(f) ? 'karte-punkt' : istLinie(f) ? 'karte-linie' : 'karte-flaeche') + ' karte-' + ebene.art + klasse(ebene, f) + (ebene.klickbar && f.properties && f.properties.id ? ' karte-klickbar' : '') }),
         pointToLayer: (f, lage) => L.circleMarker(lage, { radius: 8, pane: 'punkte' }),
         onEachFeature: (f, teil) => {
             const p = f.properties || {};
             const name = String(p.name || p.titel || '').trim();
             // Beschriftung als Element (nie als HTML-Text, docs/STAND.md 1.5)
-            if (name) teil.bindTooltip(el('span', { text: name }), { sticky: true });
+            // Ebenen mit festen Namen in der Fläche brauchen keinen Tooltip an der Grenze
+            if (name && !ebene.beschriften) teil.bindTooltip(el('span', { text: name }), { sticky: true });
             if (!ebene.klickbar || p.id == null || String(p.id).trim() === '') return;
             const id = String(p.id).trim();
             if (!gruppen.has(id)) gruppen.set(id, { name, teile: [] });
@@ -214,6 +231,21 @@ function zeichneEbene(L, zustand, ebene, geo) {
 }
 
 const istPunkt = (f) => !!f.geometry && /Point$/.test(f.geometry.type);
+const istLinie = (f) => !!f.geometry && /LineString$/.test(f.geometry.type);
+
+// Namen der Flächen als Beschriftung an ihrem Punkt „beschriftung“ ([lat, lon]), als Element (nie HTML-Text)
+function beschriftungen(L, schicht, ebene) {
+    const gruppe = L.layerGroup();
+    schicht.eachLayer((teil) => {
+        const p = (teil.feature && teil.feature.properties) || {};
+        const lage = p.beschriftung;
+        const name = String(p.name || '').trim();
+        if (!name || !Array.isArray(lage) || lage.length !== 2) return;
+        const icon = L.divIcon({ className: 'karte-name karte-name-' + ebene.art, html: el('span', { text: name }), iconSize: null });
+        gruppe.addLayer(L.marker(lage, { icon, interactive: false, keyboard: false, pane: 'namen' }));
+    });
+    return gruppe;
+}
 
 // Zusätzliche CSS-Klasse aus der Eigenschaft „klasse“ (nur Kleinbuchstaben und Bindestrich)
 function klasse(ebene, f) {

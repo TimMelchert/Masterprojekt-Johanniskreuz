@@ -4,7 +4,7 @@
 Lies sie zuerst, bei jeder Aufgabe. `CLAUDE.md` im Hauptordner zeigt nur hierher.
 Für eine neue Etappe kommt ein eigener Plan dazu (`docs/PLAN-ETAPPE-<n>.md`); am Ende der Etappe wird er hier eingearbeitet und gelöscht.
 
-- Version der App: **0.3.5** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
+- Version der App: **0.3.7** (gleich in `js/config.js` und `sw.js`: beide Dateien prüfen)
 - Repo: https://github.com/TimMelchert/Masterprojekt-Johanniskreuz (öffentlich)
 - Seite (App): https://timmelchert.github.io/Masterprojekt-Johanniskreuz/ (sobald GitHub Pages eingeschaltet ist)
 - Laufende Etappe: **„Präsentation“ (0.3.x)**, Wunsch der Person vom 09.12.2026: Die Seite wird nicht mehr zum Arbeiten genutzt, sondern präsentiert Bestand, Analysen und Fazit (Abschnitt 4 „Präsentation“). Etappe 1 ist damit beendet; Zeitplan, Arbeitsschritte und ToDos sind ausgeblendet, nicht gelöscht. Nächster Schritt: Geschichten der Gebäude im Sheet (Person), weitere Ebenen für Analysen und Fazit.
@@ -274,6 +274,8 @@ Die Spalten stehen im Skript in `FELDER_` (Etappe 1, mit Terminen) und `SPAETER_
 - 0.3.0 (Schritt P.1): Umbau zur Präsentation. Kapitel Bestand, Analysen, Fazit als Leaflet-Karten mit Blick auf Johanniskreuz, Seitenleiste und anklickbaren Gebäuden. Texte aus den neuen Blättern `seitenleisten` und `objekte`. Arbeitsbereiche über `features` ausgeschaltet.
 - 0.3.1 (Schritt P.2): Gebäudeebene für „Bestand“ (38 Umrisse, 9 anklickbare Objekte), gleiche id = ein Objekt, gewähltes Objekt hervorgehoben, Quellenangabe OSM.
 - 0.3.2 (Schritt P.3): Karten-Seiten volle Breite. PC: Kachel links (Knopf „Übersicht Johanniskreuz“, Grundkarte Karte/Luftbild, Ebenen, Objekte), Karte, Seitenleiste rechts nur mit Text. Handy: Karte, Seitenleiste, Kachel. Knopf „⌂ Übersicht“ auch oben rechts in der Karte. Gebäude 19, 20 ergänzt (ohne id), Umriss Haus der Nachhaltigkeit ohne Terrasse (Wunsch der Person).
+- 0.3.7 (Schritt P.6): Ebene FNP Johanniskreuz (Gruppe Planung).
+- 0.3.6 (Schritt P.6): Namen der Kreise, Verbandsgemeinden und Gemeinden stehen in den Flächen (Feld `beschriften` = ab Zoomstufe), Grenzen ohne Tooltip und nicht anklickbar. Neue Ebenen LEADER-Region Pfälzerwald plus, Wege (Wandern und Pilgern, Rad und Mountainbike). Grenzen jetzt alle aus Pfalz_Kommunen (Ebenen 6/7/8 getrennt), VG Kaiserslautern-Süd aus ihren Ortsgemeinden zusammengesetzt.
 - 0.3.5 (Schritt P.5): Neue Ebenen in „Bestand“ aus den GIS-Dateien der Gruppe: Besitzverhältnisse, Grenzen (Kreise, Verbandsgemeinden, Gemeinden), Schutzgebiete (Kernzonen, NSG, LSG, Vogelschutz), Bushaltestelle, Aussichtstürme. Feld `an`, Laden erst beim Einschalten, Farbpunkt je Ebene.
 - 0.3.4 (Schritt P.4): Knopf „Übersicht“ nur noch oben rechts in der Karte. Ebenen-Kachel platzsparend: Grundkarte als Umschalter, Ebenen in aufklappbaren Gruppen (Feld `gruppe`) mit Zähler.
 - 0.2.5 (Schritt 1.5a): Termine (Gruppentreffen wöchentlich, Interviews, einzelne Termine, freie Zeiten) im Skript, im Zeitstrahl (wöchentliche oben, einmalige unter ihrem Abschnitt, „Nächste Termine“, „Alle Termine“) und im Gantt (Zeile „Termine“).
@@ -314,6 +316,8 @@ Bilder des T-Lab (Visualisierungen) kommen nicht ins Repo, solange keine Erlaubn
 - Grundkarten: basemap.de (BKG, CC BY 4.0) und Luftbild DOP20 Rheinland-Pfalz (WMS LVermGeo, dl-de/by-2-0), umschaltbar unter der Karte. Adressen in der CSP (`img-src`).
 - Weitere Ebenen (ab 0.3.5): nur „Gebäude“ ist beim Öffnen an (`an: true`), alle anderen sind aus und werden erst beim Einschalten geladen. Flächen-Ebenen liegen unter den Gebäuden (Leaflet-Pane `flaechen`), Punkte darüber (`punkte`). Eigenschaft `klasse` einer Fläche ergibt die CSS-Klasse `karte-<art>-<klasse>` (z. B. Besitz: landesforsten, kommunal, privat, unbekannt). Kartenfarben als Variablen `--karte-*` in `css/base.css`.
 - Herkunft der Ebenen (12.12.2026, von der Gruppe als gpkg/shp geliefert): Grenzen aus OpenStreetMap (Geofabrik, ODbL); Schutzgebiete aus LANIS Rheinland-Pfalz (dl-de/by-2-0); Besitzverhältnisse und Haltestelle eigene Erhebung (nur Kategorien wie „Privat“, keine Eigentümernamen); Aussichtstürme Zusammenstellung der Gruppe. Die Originaldateien und das Bau-Skript liegen außerhalb des Repos in den Projektdateien der Gruppe. Das Skript vereinfacht (Grenzen 30 bis 40 m, Schutzgebiete 10 m), rechnet nach WGS 84 um und behält nur `name` (und `klasse`).
+- LEADER-Region (ab 0.3.6): Gebiet aus Verbandsgemeinden nach der Satzung der LAG Pfälzerwald plus im Kreishandbuch des Landkreises Kaiserslautern (alle VG des Landkreises Südwestpfalz, VG Kaiserslautern-Süd, Annweiler am Trifels, Bad Bergzabern, Lambrecht (Pfalz)); keine amtliche Geometrie. Wege (ab 0.3.6): GPX-Touren von outdooractive (Zentrum Pfälzerwald Touristik), nur Name und Art (`klasse` wandern, pilgern, rad, mtb), keine Autorennamen.
+- FNP (ab 0.3.7): `karten/planung/fnp.geojson`, Flächen (Wohnbau, Sonderbau Hotel, Gemeinbedarf, Hauptverkehrsstraße, Landwirtschaft, Wald) direkt aus dem Vektor-PDF des FNP VG Kaiserslautern-Süd (Stand 12/2013, Ausschnitt Johanniskreuz) gelesen und verortet (7 Passpunkte an Gebäuden + Abgleich mit den Gebäudeumrissen; PDF-Maßstab etwa 1:3550, Straßen deckungsgleich). Symbole (BD, ND, A, P, W), Schraffuren und Umgrenzungslinien sind noch nicht übernommen. Johanniskreuz gehört zur VG Kaiserslautern-Süd (nicht Landstuhl).
 - Kachel links neben der Karte (Handy: unter der Seitenleiste), platzsparend: Grundkarte als Umschalter Karte/Luftbild, Ebenen an/aus in aufklappbaren Gruppen (Feld `gruppe` in `KARTEN`, erste Gruppe offen, Zähler „eingeschaltet/alle“). Zurück zur Übersicht nur über den Knopf „⌂ Übersicht“ oben rechts in der Karte (Wunsch der Person, 12.12.2026, 0.3.4). **Ausnahme Barrierefreiheit:** keine Liste der Gebäude als Knöpfe (Wunsch der Person, 12.12.2026, 0.3.3); Gebäude öffnen sich nur über die Karte. Karten-Seiten nutzen die volle Breite (Wunsch der Person, 12.12.2026).
 - Arbeitsbereiche (Zeitplan, Arbeitsschritte, ToDos, Karten-Platzhalter, Akteure) sind über `features` ausgeschaltet, nicht gelöscht. `true` setzen = nach Anmeldung wieder da.
 - Das Fazit und Schlussfolgerungen schreibt die Gruppe. Claude formuliert nur aus, was die Person liefert.
@@ -426,6 +430,8 @@ wer den Link öffnet, meldet sich dort wie gewohnt an.
 - 0.2.4 (13.11.2026): Startseiten-Kacheln ohne Beschreibung.
 - 0.2.5 (13.11.2026): Termine im Skript, Zeitstrahl und Gantt.
 - 0.2.6 (13.11.2026): Daten einlesen (Gantt der Gruppe).
+- 0.3.7 (12.12.2026): FNP-Ebene.
+- 0.3.6 (12.12.2026): Namen in Flächen, LEADER-Region, Wander- und Radwege.
 - 0.3.5 (12.12.2026): Neue Ebenen Besitz, Grenzen, Schutzgebiete, Haltestelle, Aussichtstürme.
 - 0.3.4 (12.12.2026): Übersicht-Knopf nur noch in der Karte, Ebenen-Kachel platzsparend mit Gruppen.
 - 0.3.3 (12.12.2026): Gebäude 19 und 20 gehören zum Forstamt, Gebäudeliste entfernt.
