@@ -642,9 +642,12 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 }
 
 /* Ebenen in der Karte. Farben aus den Themenfeldern. */
-.karte-flaeche { stroke: var(--kopf-grund); stroke-width: 1.5; fill-opacity: 0.75; cursor: pointer; }
-.karte-flaeche:hover { fill-opacity: 0.95; stroke-width: 3; }
-.karte-gebaeude { fill: var(--feld-e); }
+.karte-flaeche { stroke: var(--kopf-grund); stroke-width: 1; fill-opacity: 0.6; }
+.karte-gebaeude { fill: var(--feld-g); }
+/* Gebäude mit Geschichte: Themenfarbe, zum Antippen */
+.karte-gebaeude.karte-klickbar { fill: var(--feld-e); fill-opacity: 0.8; stroke-width: 1.5; cursor: pointer; }
+.karte-klickbar:hover { fill-opacity: 0.95; stroke-width: 3; }
+.karte-gewaehlt { stroke-width: 4; fill-opacity: 1; }
 .karte-punkt { stroke: var(--kopf-grund); stroke-width: 2; fill: var(--feld-b); fill-opacity: 0.9; }
 
 /* Leaflet: eigene Schrift, größere Zoom-Knöpfe am Handy */

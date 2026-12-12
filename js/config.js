@@ -2,7 +2,7 @@
 // Hier steht KEIN Passwort. Das Passwort steht nur in den Skripteigenschaften (APP_PIN) und im Gerät nach der Anmeldung.
 
 // Muss exakt gleich sein wie VERSION in sw.js.
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 
 // Adresse des Google Apps Scripts (Web-App, endet auf /exec). Kein Geheimnis: Ohne Passwort gibt das Skript nichts heraus.
 export const API_URL = 'https://script.google.com/macros/s/AKfycbypg3uMEsMjK_yhhCZwgSvTV94te0wIxIc6khdte5k0hl0UAWNL3bCR8RG1RexZlyGj/exec';
@@ -21,10 +21,12 @@ export const features = {
 // Kapitel der Präsentation (ab 0.3.0). Jedes Kapitel ist eine interaktive Karte mit Seitenleiste.
 // Alles nur nach Anmeldung (Gruppenpasswort). Texte für Seitenleisten und Gebäude stehen im Google Sheet
 // (Blätter „seitenleisten“ und „objekte“), die Kartenebenen als GeoJSON in karten/ (nur öffentliche Geometrien, keine Texte).
-// ebenen: datei = GeoJSON in WGS 84, art = Darstellung (css/components.css Abschnitt 10), klickbar = Objekte öffnen ihre Geschichte.
+// ebenen: datei = GeoJSON in WGS 84, art = Darstellung (css/components.css Abschnitt 10), klickbar = Objekte mit „id“ öffnen ihre Geschichte,
+// quelle = Quellenangabe unten in der Karte. Flächen mit derselben id gehören zu einem Objekt.
 export const KARTEN = [
     { id: 'bestand', titel: 'Bestand', kurz: 'Bestand', feld: 'a', ebenen: [
-        { id: 'gebaeude', titel: 'Gebäude', datei: 'karten/bestand/gebaeude.geojson', art: 'gebaeude', klickbar: true }
+        { id: 'gebaeude', titel: 'Gebäude', datei: 'karten/bestand/gebaeude.geojson', art: 'gebaeude', klickbar: true,
+          quelle: 'Gebäude: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps' }
     ] },
     { id: 'analysen', titel: 'Analysen', kurz: 'Analysen', feld: 'c', ebenen: [] },
     { id: 'fazit',    titel: 'Fazit',    kurz: 'Fazit',    feld: 'e', ebenen: [] }
