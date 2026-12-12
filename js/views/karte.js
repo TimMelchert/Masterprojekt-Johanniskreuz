@@ -143,31 +143,44 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
 }
 
 function zeichneEbene(L, zustand, ebene, geo, liste) {
-    const knoepfe = [];
+    // Mehrere Flächen mit derselben id (z. B. Haupt- und Nebengebäude) gehören zu einem Objekt mit einer Geschichte.
+    const gruppen = new Map();   // id → { name, teile: [] }
     const schicht = L.geoJSON(geo, {
-        style: () => ({ className: 'karte-flaeche karte-' + ebene.art }),
+        attribution: ebene.quelle || '',
+        style: (f) => ({ className: 'karte-flaeche karte-' + ebene.art + (ebene.klickbar && f.properties && f.properties.id ? ' karte-klickbar' : '') }),
         pointToLayer: (f, lage) => L.circleMarker(lage, { radius: 8, className: 'karte-punkt karte-' + ebene.art }),
         onEachFeature: (f, teil) => {
             const p = f.properties || {};
             const name = String(p.name || p.titel || '').trim();
             // Beschriftung als Element (nie als HTML-Text, docs/STAND.md 1.5)
             if (name) teil.bindTooltip(el('span', { text: name }), { sticky: true });
-            if (!ebene.klickbar || p.id == null) return;
-            const oeffnen = () => {
-                zeigeObjekt(zustand, ebene, String(p.id), name);
-                if (teil.getBounds) karte.fitBounds(teil.getBounds(), { maxZoom: 18, padding: [40, 40] });
-                else karte.setView(teil.getLatLng(), Math.max(karte.getZoom(), 18));
-            };
-            teil.on('click', oeffnen);
-            knoepfe.push({ name: name || String(p.id), oeffnen });
+            if (!ebene.klickbar || p.id == null || String(p.id).trim() === '') return;
+            const id = String(p.id).trim();
+            if (!gruppen.has(id)) gruppen.set(id, { name, teile: [] });
+            const gruppe = gruppen.get(id);
+            gruppe.teile.push(teil);
+            teil.on('click', () => oeffne(zustand, ebene, id, gruppe));
         }
     });
-    if (knoepfe.length) {
+    if (gruppen.size) {
+        const knoepfe = [...gruppen.entries()].map(([id, g]) => ({ id, g, name: g.name || id }));
         knoepfe.sort((a, b) => a.name.localeCompare(b.name, 'de'));
         liste.append(el('h2', { text: ebene.titel }), el('div', { class: 'objekt-knoepfe' },
-            knoepfe.map((k) => el('button', { class: 'knopf knopf-leise', text: k.name, attrs: { type: 'button' }, on: { click: k.oeffnen } }))));
+            knoepfe.map((k) => el('button', { class: 'knopf knopf-leise', text: k.name, attrs: { type: 'button' }, on: { click: () => oeffne(zustand, ebene, k.id, k.g) } }))));
     }
     return schicht;
+}
+
+// Objekt öffnen: Geschichte zeigen, alle zugehörigen Flächen hervorheben und in den Blick nehmen.
+let hervorgehoben = [];
+function oeffne(zustand, ebene, id, gruppe) {
+    hervorgehoben.forEach((t) => t.getElement && t.getElement() && t.getElement().classList.remove('karte-gewaehlt'));
+    hervorgehoben = gruppe.teile;
+    hervorgehoben.forEach((t) => t.getElement && t.getElement() && t.getElement().classList.add('karte-gewaehlt'));
+    zeigeObjekt(zustand, ebene, id, gruppe.name);
+    const L = window.L;
+    const grenzen = L.featureGroup(gruppe.teile).getBounds();
+    if (grenzen.isValid()) karte.fitBounds(grenzen, { maxZoom: 18, padding: [40, 40] });
 }
 
 // Seitenleiste mit dem Text des Kapitels, oder ausgeblendet, wenn es keinen gibt.
