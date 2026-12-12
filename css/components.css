@@ -706,6 +706,33 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .karte-punkt.karte-haltestelle { fill: var(--karte-haltestelle); stroke: var(--kopf-schrift); }
 .karte-punkt.karte-aussichtsturm { fill: var(--karte-turm); stroke: var(--kopf-schrift); }
 
+/* ab 0.3.6: LEADER-Region, Wege (Linien), Namen der Flächen */
+.karte-flaeche.karte-leader { fill: var(--karte-leader); fill-opacity: 0.08; stroke: var(--karte-leader); stroke-width: 3; stroke-dasharray: 10 5; }
+.karte-flaeche.karte-leader.leaflet-interactive,
+.karte-flaeche.karte-grenze-kreis.leaflet-interactive,
+.karte-flaeche.karte-grenze-vg.leaflet-interactive,
+.karte-flaeche.karte-grenze-gemeinde.leaflet-interactive { pointer-events: none; }
+.karte-linie { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.9; }
+.karte-weg-wandern { stroke: var(--karte-wandern); }
+.karte-weg-pilgern { stroke: var(--karte-pilgern); stroke-dasharray: 8 5; }
+.karte-weg-rad { stroke: var(--karte-rad); }
+.karte-weg-mtb { stroke: var(--karte-mtb); stroke-dasharray: 2 6; stroke-width: 4; }
+.karte-linie:hover { stroke-width: 6; }
+.karte-name span {
+    display: inline-block;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--karte-grenze);
+    text-shadow: 0 0 3px var(--karte-name-rand), 0 0 3px var(--karte-name-rand), 0 0 2px var(--karte-name-rand);
+}
+/* Kreise groß, Verbandsgemeinden mittel, Gemeinden klein, LEADER in ihrer Farbe */
+.karte-name-grenze-kreis span { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.karte-name-grenze-vg span { font-size: 0.8rem; font-style: italic; }
+.karte-name-grenze-gemeinde span { font-size: 0.7rem; font-weight: 600; }
+.karte-name-leader span { font-size: 0.9rem; color: var(--karte-leader); }
+
 /* Farbpunkt neben dem Namen der Ebene in der Kachel */
 .karte-ebene-farbe { width: 0.8rem; height: 0.8rem; border-radius: 3px; flex: none; margin-left: auto; border: 2px solid var(--linie); }
 .karte-ebene-farbe.karte-grenze-kreis, .karte-ebene-farbe.karte-grenze-vg, .karte-ebene-farbe.karte-grenze-gemeinde { border-color: var(--karte-grenze); }
@@ -718,6 +745,10 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .karte-ebene-farbe.karte-lsg { background: var(--karte-lsg); }
 .karte-ebene-farbe.karte-vsg { border-color: var(--karte-vsg); border-style: dashed; }
 .karte-ebene-farbe.karte-haltestelle { background: var(--karte-haltestelle); border-radius: 50%; }
+.karte-ebene-farbe.karte-leader { border-color: var(--karte-leader); border-style: dashed; }
+.karte-ebene-farbe.karte-weg { border-radius: 2px; height: 0.35rem; border: none; }
+.karte-ebene-farbe.karte-ebene-wandern { background: linear-gradient(90deg, var(--karte-wandern) 60%, var(--karte-pilgern) 60%); }
+.karte-ebene-farbe.karte-ebene-rad { background: linear-gradient(90deg, var(--karte-rad) 60%, var(--karte-mtb) 60%); }
 .karte-ebene-farbe.karte-aussichtsturm { background: var(--karte-turm); border-radius: 50%; }
 
 /* Leaflet: eigene Schrift, größere Zoom-Knöpfe am Handy */
