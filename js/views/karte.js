@@ -6,6 +6,8 @@
 // Ebenen nach „gruppe“ (js/config.js) in aufklappbaren Gruppen, platzsparend für viele Ebenen (ab 0.3.4).
 // Keine Liste der Objekte (0.3.3). Zurück zur Übersicht nur mit dem Knopf oben rechts in der Karte (0.3.4).
 // Am PC reicht die Karte fast bis zum rechten Rand (ab 0.3.2).
+// Ab 0.3.5: Ebenen mit an: true sind beim Öffnen eingeschaltet, alle anderen aus. Eine Datei wird erst geladen,
+// wenn ihre Ebene zum ersten Mal eingeschaltet wird. Große Flächen liegen unter den Gebäuden, Punkte darüber.
 
 import { KARTEN, JOHANNISKREUZ } from '../config.js';
 import { el } from '../ui/dom.js';
@@ -85,6 +87,9 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
         zoomControl: true
     });
     const diese = karte;
+    // Reihenfolge: Flächen (Schutzgebiete, Grenzen) unten, Gebäude darüber, Punkte oben
+    karte.createPane('flaechen').style.zIndex = 350;
+    karte.createPane('punkte').style.zIndex = 450;
 
     // Zurück zur Standardansicht (Übersicht Johanniskreuz): Knopf oben rechts in der Karte
     const zurStart = () => {
@@ -144,30 +149,42 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
 
     zustand.kapitel.ebenen.forEach((ebene) => {
         const g = gruppeFuer(String(ebene.gruppe || 'Weitere'));
-        const haken = el('input', { attrs: { type: 'checkbox', id: 'ebene-' + ebene.id, checked: true } });
+        const haken = el('input', { attrs: { type: 'checkbox', id: 'ebene-' + ebene.id, checked: ebene.an === true } });
         g.haken.push(haken);
         zaehle(g);
-        haken.addEventListener('change', () => zaehle(g));
-        g.liste.append(el('label', { class: 'karte-ebene', attrs: { for: 'ebene-' + ebene.id } }, [haken, el('span', { text: ebene.titel })]));
+        g.liste.append(el('label', { class: 'karte-ebene', attrs: { for: 'ebene-' + ebene.id } }, [
+            haken, el('span', { text: ebene.titel }), el('span', { class: 'karte-ebene-farbe karte-' + ebene.art, attrs: { 'aria-hidden': 'true' } })
+        ]));
 
-        fetch(ebene.datei, { cache: 'no-cache' })
-            .then((a) => {
-                if (a.status === 404) throw new Error('Die Ebene „' + ebene.titel + '“ ist noch nicht da.');
-                if (!a.ok) throw new Error('Die Ebene „' + ebene.titel + '“ konnte nicht geladen werden.');
-                return a.json();
-            })
-            .then((geo) => {
-                if (karte !== diese) return;
-                const schicht = zeichneEbene(L, zustand, ebene, geo);
-                schicht.addTo(diese);
-                haken.addEventListener('change', () => (haken.checked ? schicht.addTo(diese) : diese.removeLayer(schicht)));
-            })
-            .catch((e) => {
-                haken.checked = false;
-                haken.disabled = true;
-                zaehle(g);
-                zeigeFehler(meldung, e.message);
-            });
+        // Datei erst beim ersten Einschalten laden
+        let schicht = null;
+        let laedt = null;
+        const lade = () => {
+            if (!laedt) {
+                laedt = fetch(ebene.datei, { cache: 'no-cache' })
+                    .then((a) => {
+                        if (a.status === 404) throw new Error('Die Ebene „' + ebene.titel + '“ ist noch nicht da.');
+                        if (!a.ok) throw new Error('Die Ebene „' + ebene.titel + '“ konnte nicht geladen werden.');
+                        return a.json();
+                    })
+                    .then((geo) => { schicht = zeichneEbene(L, zustand, ebene, geo); });
+            }
+            return laedt;
+        };
+        const zeige = () => {
+            zaehle(g);
+            if (!haken.checked) { if (schicht) diese.removeLayer(schicht); return; }
+            lade()
+                .then(() => { if (karte === diese && haken.checked) schicht.addTo(diese); })
+                .catch((e) => {
+                    haken.checked = false;
+                    haken.disabled = true;
+                    zaehle(g);
+                    zeigeFehler(meldung, e.message);
+                });
+        };
+        haken.addEventListener('change', zeige);
+        if (haken.checked) zeige();
     });
 }
 
@@ -176,8 +193,10 @@ function zeichneEbene(L, zustand, ebene, geo) {
     const gruppen = new Map();   // id → { name, teile: [] }
     const schicht = L.geoJSON(geo, {
         attribution: ebene.quelle || '',
-        style: (f) => ({ className: 'karte-flaeche karte-' + ebene.art + (ebene.klickbar && f.properties && f.properties.id ? ' karte-klickbar' : '') }),
-        pointToLayer: (f, lage) => L.circleMarker(lage, { radius: 8, className: 'karte-punkt karte-' + ebene.art }),
+        pane: ebene.klickbar ? 'overlayPane' : 'flaechen',
+        // Die Klasse kommt nur aus style (Leaflet überschreibt sonst die Klasse aus pointToLayer)
+        style: (f) => ({ className: (istPunkt(f) ? 'karte-punkt' : 'karte-flaeche') + ' karte-' + ebene.art + klasse(ebene, f) + (ebene.klickbar && f.properties && f.properties.id ? ' karte-klickbar' : '') }),
+        pointToLayer: (f, lage) => L.circleMarker(lage, { radius: 8, pane: 'punkte' }),
         onEachFeature: (f, teil) => {
             const p = f.properties || {};
             const name = String(p.name || p.titel || '').trim();
@@ -192,6 +211,14 @@ function zeichneEbene(L, zustand, ebene, geo) {
         }
     });
     return schicht;
+}
+
+const istPunkt = (f) => !!f.geometry && /Point$/.test(f.geometry.type);
+
+// Zusätzliche CSS-Klasse aus der Eigenschaft „klasse“ (nur Kleinbuchstaben und Bindestrich)
+function klasse(ebene, f) {
+    const k = String((f.properties && f.properties.klasse) || '').toLowerCase().replace(/[^a-z-]/g, '');
+    return k ? ' karte-' + ebene.art + '-' + k : '';
 }
 
 // Objekt öffnen: Geschichte zeigen, alle zugehörigen Flächen hervorheben und in den Blick nehmen.
