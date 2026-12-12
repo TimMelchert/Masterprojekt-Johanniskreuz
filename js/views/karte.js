@@ -3,7 +3,7 @@
 // Seitenleiste: Text aus dem Sheet (Blatt „seitenleisten“, Seite = Kapitel). Ohne Text keine Seitenleiste.
 // Antippen eines Gebäudes zeigt seine Geschichte (Blatt „objekte“) in der Seitenleiste.
 // Kachel links neben der Karte (am Handy darunter): Knopf zur Übersicht, Grundkarte wählen, Ebenen ein- und ausschalten,
-// Liste der Objekte (auch ohne Maus und Finger bedienbar). Am PC reicht die Karte fast bis zum rechten Rand (ab 0.3.2).
+// keine Liste der Objekte (Wunsch der Person, 0.3.3). Am PC reicht die Karte fast bis zum rechten Rand (ab 0.3.2).
 
 import { KARTEN, JOHANNISKREUZ } from '../config.js';
 import { el } from '../ui/dom.js';
@@ -124,8 +124,7 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
         return;
     }
     const ebenenWahl = el('fieldset', { class: 'wahl karte-wahl' }, [el('legend', { text: 'Ebenen' })]);
-    const liste = el('div', { class: 'objekt-liste' });
-    steuerung.append(ebenenWahl, liste);
+    steuerung.append(ebenenWahl);
 
     zustand.kapitel.ebenen.forEach((ebene) => {
         const haken = el('input', { attrs: { type: 'checkbox', id: 'ebene-' + ebene.id, checked: true } });
@@ -139,7 +138,7 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
             })
             .then((geo) => {
                 if (karte !== diese) return;
-                const schicht = zeichneEbene(L, zustand, ebene, geo, liste);
+                const schicht = zeichneEbene(L, zustand, ebene, geo);
                 schicht.addTo(diese);
                 haken.addEventListener('change', () => (haken.checked ? schicht.addTo(diese) : diese.removeLayer(schicht)));
             })
@@ -150,7 +149,7 @@ function baueKarte(L, zustand, flaeche, steuerung, meldung) {
     });
 }
 
-function zeichneEbene(L, zustand, ebene, geo, liste) {
+function zeichneEbene(L, zustand, ebene, geo) {
     // Mehrere Flächen mit derselben id (z. B. Haupt- und Nebengebäude) gehören zu einem Objekt mit einer Geschichte.
     const gruppen = new Map();   // id → { name, teile: [] }
     const schicht = L.geoJSON(geo, {
@@ -170,12 +169,6 @@ function zeichneEbene(L, zustand, ebene, geo, liste) {
             teil.on('click', () => oeffne(zustand, ebene, id, gruppe));
         }
     });
-    if (gruppen.size) {
-        const knoepfe = [...gruppen.entries()].map(([id, g]) => ({ id, g, name: g.name || id }));
-        knoepfe.sort((a, b) => a.name.localeCompare(b.name, 'de'));
-        liste.append(el('h2', { text: ebene.titel }), el('div', { class: 'objekt-knoepfe' },
-            knoepfe.map((k) => el('button', { class: 'knopf knopf-leise', text: k.name, attrs: { type: 'button' }, on: { click: () => oeffne(zustand, ebene, k.id, k.g) } }))));
-    }
     return schicht;
 }
 

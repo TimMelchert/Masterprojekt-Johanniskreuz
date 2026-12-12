@@ -627,16 +627,12 @@ textarea.eingabe { resize: vertical; min-height: 5rem; }
 .karte-uebersicht { width: 100%; }
 .karte-wahl { flex-direction: column; gap: 0.1rem; }
 .karte-wahl legend { font-size: 1rem; }
-.objekt-liste h2 { font-size: 1rem; margin: 0 0 0.5rem; }
-.objekt-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 @media (min-width: 768px) {
     .karte-seite { grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "steuerung karte"; align-items: start; }
     .karte-seite:has(.seitenleiste:not([hidden])) { grid-template-columns: 15rem minmax(0, 1fr) 22rem; grid-template-areas: "steuerung karte leiste"; }
     .karte { height: calc(100vh - 170px); }
     .seitenleiste, .karte-steuerung { max-height: calc(100vh - 170px); overflow-y: auto; }
-    .objekt-knoepfe { flex-direction: column; }
-    .objekt-knoepfe .knopf { justify-content: flex-start; text-align: left; padding: 0.4rem 0.75rem; font-weight: 500; }
 }
 
 /* Knopf „Übersicht“ in der Karte (oben rechts) */
